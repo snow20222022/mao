@@ -2,16 +2,23 @@ name: Sync aowu jar Daily
 
 on:
   schedule:
-    - cron: "0 3 * * *"
+    # 北京时间每天 03:17，避开整点调度高峰
+    # 想保持原来的「北京时间 11 点」，把下面的 3 改成 11 即可
+    - cron: "17 3 * * *"
+      timezone: "Asia/Shanghai"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: sync-aowu-jar
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,15 +33,17 @@ jobs:
       - name: Download jar (图片)
         run: python3 scripts/parse_jar.py
 
-      - name: Commit & Push (仅当有更新)
+      - name: Commit & Push (含保活)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add jar/
           if git diff --cached --quiet; then
-            echo "✅ 无新图片，跳过提交"
+            git commit --allow-empty -m "chore: keepalive $(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M')"
+            echo "✅ 无新图片，已写入保活提交"
           else
-            git commit -m "chore: 自动同步 aowu 图片 ($(date +'%Y-%m-%d %H:%M'))"
-            git push
-            echo "✅ 已推送新图片"
+            git commit -m "chore: 自动同步 aowu 图片 ($(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M'))"
+            echo "✅ 已提交新图片"
           fi
+          git push
+          echo "✅ 已推送"
