@@ -108,19 +108,7 @@
      "jar": "http://lg.cmvip.cn/output/spider.jar"
     },
 
-    {
-      "key": "LG_fourkmp",
-      "name": "4KMP",
-      "type": 3,
-      "api": "csp_FourKMP",
-      "group": "4K专区",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-     "jar": "http://lg.cmvip.cn/output/spider.jar"
-    },
-   
-    {
+     {
       "key": "LG_mino",
       "name": "MiNO秒播4K",
       "type": 3,
@@ -132,18 +120,7 @@
      "jar": "http://lg.cmvip.cn/output/spider.jar"
     },
    
-    {
-      "key": "LG_hellosht",
-      "name": "K1影院",
-      "type": 3,
-      "api": "csp_Hellosht",
-      "group": "综合影视",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-     "jar": "http://lg.cmvip.cn/output/spider.jar"
-    },
-   
+     
     {
       "key": "LG_bubu",
       "name": "布布",
