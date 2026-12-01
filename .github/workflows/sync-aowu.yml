@@ -28,27 +28,53 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Download jar (图片)
-        run: python3 scripts/parse_jar.py
-
-      - name: Diagnose
+      - name: Replace jar (全量同名替换)
         run: |
-          echo "jar/ 文件数: $(find jar -type f 2>/dev/null | wc -l)"
-          du -sh jar 2>/dev/null || echo "⚠️ jar/ 不存在"
-          echo "内容指纹: $(find jar -type f -exec sha256sum {} \; 2>/dev/null | sort | sha256sum | cut -d' ' -f1)"
-          echo "--- git status ---"
-          git status --porcelain
+          set -euo pipefail
+          mkdir -p jar
+          rm -rf /tmp/jar_backup
+          cp -a jar /tmp/jar_backup
+          find jar -mindepth 1 -delete
+          python3 scripts/parse_jar.py
+          count=$(find jar -type f | wc -l)
+          if [ "$count" -eq 0 ]; then
+            echo "❌ 脚本未产出文件，回滚，避免把仓库清空"
+            rm -rf jar
+            mv /tmp/jar_backup jar
+            exit 1
+          fi
+          echo "✅ 已清空并重新写入 $count 个文件（同名覆盖）"
 
-      - name: Commit & Push (含保活)
+      - name: Write sync info (保证每天必有变更)
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
+          set -euo pipefail
+          ts=$(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M:%S %z')
+          count=$(find jar -type f ! -name '_sync_info.txt' | wc -l)
+          fp=$(find jar -type f ! -name '_sync_info.txt' -exec sha256sum {} \; | sort | sha256sum | cut -d' ' -f1)
+          cat > jar/_sync_info.txt <<EOF
+last_sync=$ts
+run_id=$RUN_ID
+run_number=$RUN_NUMBER
+file_count=$count
+fingerprint=$fp
+EOF
+          echo "同步标记已写入：$ts"
+
+      - name: Commit & Push (每天必提交)
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add jar/
+          git add -A jar/
+          git add -f jar/_sync_info.txt
           if git diff --cached --quiet; then
-            echo "ℹ️ 本次无内容差异（源站没新图或脚本未产出变更）"
-            git commit --allow-empty -m "chore: keepalive $(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M')"
+            git commit --allow-empty -m "chore: 每日替换同步 $(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M')"
+            echo "✅ 字节完全一致，已写空提交"
           else
-            git commit -m "chore: 自动同步 aowu 图片 ($(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M'))"
-            echo "✅ 已提交新图片"
+            git commit -m "chore: 每日替换同步 aowu 图片 ($(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M'))"
+            echo "✅ 已推送替换结果"
           fi
           git push
