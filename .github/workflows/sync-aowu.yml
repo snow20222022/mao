@@ -38,12 +38,12 @@ jobs:
           python3 scripts/parse_jar.py
           count=$(find jar -type f | wc -l)
           if [ "$count" -eq 0 ]; then
-            echo "❌ 脚本未产出文件，回滚，避免把仓库清空"
+            echo "❌ 脚本未产出文件，回滚"
             rm -rf jar
             mv /tmp/jar_backup jar
             exit 1
           fi
-          echo "✅ 已清空并重新写入 $count 个文件（同名覆盖）"
+          echo "✅ 已清空并重新写入 $count 个文件"
 
       - name: Write sync info (保证每天必有变更)
         env:
@@ -54,13 +54,8 @@ jobs:
           ts=$(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M:%S %z')
           count=$(find jar -type f ! -name '_sync_info.txt' | wc -l)
           fp=$(find jar -type f ! -name '_sync_info.txt' -exec sha256sum {} \; | sort | sha256sum | cut -d' ' -f1)
-          cat > jar/_sync_info.txt <<EOF
-last_sync=$ts
-run_id=$RUN_ID
-run_number=$RUN_NUMBER
-file_count=$count
-fingerprint=$fp
-EOF
+          printf 'last_sync=%s\nrun_id=%s\nrun_number=%s\nfile_count=%s\nfingerprint=%s\n' \
+            "$ts" "$RUN_ID" "$RUN_NUMBER" "$count" "$fp" > jar/_sync_info.txt
           echo "同步标记已写入：$ts"
 
       - name: Commit & Push (每天必提交)
