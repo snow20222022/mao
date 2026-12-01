@@ -79,6 +79,18 @@
       "filterable": 0,
      "jar": "http://lg.cmvip.cn/output/spider.jar"
     },
+ {
+      "key": "LG_duanjudaquan",
+      "name": "短剧大全",
+      "type": 3,
+      "api": "csp_DuanJuDaQuan",
+      "group": "短剧",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+     "jar": "http://lg.cmvip.cn/output/spider.jar"
+    },
+
   {
       "key": "LG_fourkmp",
       "name": "4KMP",
