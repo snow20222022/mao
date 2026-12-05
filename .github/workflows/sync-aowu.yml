@@ -3,7 +3,7 @@ name: Sync aowu jar Daily
 on:
   schedule:
     - cron: "17 3 * * *"
-      timezone: "Asia/Shanghai"
+      timezone: "Asia/Shanghai"   # GitHub.com 2026-03 起支持 IANA 时区，即北京 03:17 
   workflow_dispatch:
 
 permissions:
@@ -28,22 +28,53 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Replace jar (全量同名替换)
+      - name: Replace jar (全量同名替换 + 产物校验)
         run: |
           set -euo pipefail
+
+          rollback() {
+            echo "↩️ 回滚到本次运行前的 jar/"
+            rm -rf jar
+            mv /tmp/jar_backup jar
+          }
+
           mkdir -p jar
           rm -rf /tmp/jar_backup
           cp -a jar /tmp/jar_backup
           find jar -mindepth 1 -delete
-          python3 scripts/parse_jar.py
-          count=$(find jar -type f | wc -l)
-          if [ "$count" -eq 0 ]; then
-            echo "❌ 脚本未产出文件，回滚"
-            rm -rf jar
-            mv /tmp/jar_backup jar
+
+          # 脚本自身报错也要回滚，否则 jar 被清空且无人恢复
+          if ! python3 scripts/parse_jar.py; then
+            echo "❌ parse_jar.py 执行失败，回滚"
+            rollback
             exit 1
           fi
-          echo "✅ 已清空并重新写入 $count 个文件"
+
+          count=$(find jar -type f | wc -l)
+          png_count=$(find jar -type f -name '*.png' | wc -l)
+          if [ "$count" -eq 0 ] || [ "$png_count" -eq 0 ]; then
+            echo "❌ 未产出有效文件（总 $count / png $png_count），回滚"
+            rollback
+            exit 1
+          fi
+
+          # 合法 PNG 至少 45 字节（8B 签名 + 25B IHDR + 12B IEND），且前 8 字节固定
+          while IFS= read -r -d '' f; do
+            size=$(stat -c%s "$f")
+            magic=$(od -An -tx1 -N8 "$f" | tr -d ' \n')
+            if [ "$size" -lt 45 ] || [ "$magic" != "89504e470d0a1a0a" ]; then
+              echo "❌ 非法 PNG：$f ($size Bytes)，前8字节=$magic"
+              echo "--- 十六进制 ---"
+              od -An -tx1 -N64 "$f"
+              echo "--- 可打印文本 ---"
+              head -c 200 "$f" | cat -v
+              rollback
+              exit 1
+            fi
+          done < <(find jar -type f -name '*.png' -print0)
+
+          echo "✅ 已清空并重新写入 $count 个文件（PNG $png_count），校验通过"
+          find jar -type f -printf '%p  %s Bytes\n' | sort
 
       - name: Write sync info (保证每天必有变更)
         env:
@@ -53,10 +84,12 @@ jobs:
           set -euo pipefail
           ts=$(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M:%S %z')
           count=$(find jar -type f ! -name '_sync_info.txt' | wc -l)
-          fp=$(find jar -type f ! -name '_sync_info.txt' -exec sha256sum {} \; | sort | sha256sum | cut -d' ' -f1)
+          # 只取哈希列、不含路径，文件名变化不会让 fingerprint 漂移
+          fp=$(find jar -type f ! -name '_sync_info.txt' -exec sha256sum {} + \
+               | awk '{print $1}' | sort | sha256sum | cut -d' ' -f1)
           printf 'last_sync=%s\nrun_id=%s\nrun_number=%s\nfile_count=%s\nfingerprint=%s\n' \
             "$ts" "$RUN_ID" "$RUN_NUMBER" "$count" "$fp" > jar/_sync_info.txt
-          echo "同步标记已写入：$ts"
+          echo "同步标记已写入：$ts  fingerprint=$fp"
 
       - name: Commit & Push (每天必提交)
         run: |
@@ -65,11 +98,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A jar/
           git add -f jar/_sync_info.txt
-          if git diff --cached --quiet; then
-            git commit --allow-empty -m "chore: 每日替换同步 $(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M')"
-            echo "✅ 字节完全一致，已写空提交"
-          else
-            git commit -m "chore: 每日替换同步 aowu 图片 ($(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M'))"
-            echo "✅ 已推送替换结果"
-          fi
+          # _sync_info.txt 每次重写必然有 diff；--allow-empty 仅作兜底
+          git commit --allow-empty -m "chore: 每日替换同步 aowu 图片 ($(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M'))"
           git push
+          echo "✅ 已推送"
