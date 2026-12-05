@@ -3,7 +3,7 @@ name: Sync aowu jar Daily
 on:
   schedule:
     - cron: "17 3 * * *"
-      timezone: "Asia/Shanghai"   # 北京 03:17
+      timezone: "Asia/Shanghai"
   workflow_dispatch:
 
 permissions:
@@ -17,11 +17,6 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      # 全部可选，不配也能跑：接口与字段已写死在脚本里
-      AOWU_TARGET: ${{ vars.AOWU_TARGET }}       # spider(默认) / logo / jar
-      AOWU_URL_KEY: ${{ vars.AOWU_URL_KEY }}     # 想指定别的字段路径时再填
-      AOWU_JSON_INLINE: ${{ vars.AOWU_JSON_INLINE }}  # 接口 403 时把 JSON 原文粘这里兜底
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,196 +28,48 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Sync aowu (拉接口 → 拆 md5 → 下载 → 判型 → 校验 → 落盘)
+      - name: Replace jar (全量同名替换)
         run: |
-          python3 - <<'PY'
-          #!/usr/bin/env python3
-          # -*- coding: utf-8 -*-
-          import hashlib, io, json, os, shutil, sys, zipfile
-          from urllib.request import Request, urlopen
+          set -euo pipefail
+          mkdir -p jar
+          rm -rf /tmp/jar_backup
+          cp -a jar /tmp/jar_backup
+          find jar -mindepth 1 -delete
+          python3 scripts/parse_jar.py
+          count=$(find jar -type f | wc -l)
+          if [ "$count" -eq 0 ]; then
+            echo "❌ 脚本未产出文件，回滚"
+            rm -rf jar
+            mv /tmp/jar_backup jar
+            exit 1
+          fi
+          echo "✅ 已清空并重新写入 $count 个文件"
 
-          # ===== 接口地址已写死，复制本文件即可运行，无需配 Secret =====
-          API_URL  = "https://9763.kstore.vip/aowu.json"
-          TARGET   = os.environ.get("AOWU_TARGET", "spider").strip().lower() or "spider"
-          URL_KEY  = os.environ.get("AOWU_URL_KEY", "").strip()
-          INLINE   = os.environ.get("AOWU_JSON_INLINE", "").strip()
-          OUT_DIR  = "jar"
-          BASE     = "aowu"
-          TIMEOUT  = 30
-          SUMMARY  = os.environ.get("GITHUB_STEP_SUMMARY")
+      - name: Write sync info (保证每天必有变更)
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          ts=$(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M:%S %z')
+          count=$(find jar -type f ! -name '_sync_info.txt' | wc -l)
+          fp=$(find jar -type f ! -name '_sync_info.txt' -exec sha256sum {} \; | sort | sha256sum | cut -d' ' -f1)
+          printf 'last_sync=%s\nrun_id=%s\nrun_number=%s\nfile_count=%s\nfingerprint=%s\n' \
+            "$ts" "$RUN_ID" "$RUN_NUMBER" "$count" "$fp" > jar/_sync_info.txt
+          echo "同步标记已写入：$ts"
 
-          UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-          HEADERS = {
-              "User-Agent": UA,
-              "Accept": "application/json,text/plain,*/*",
-              "Accept-Language": "zh-CN,zh;q=0.9",
-              "Referer": "https://9763.kstore.vip/",
-          }
-
-          IMG_MIN = {"png": 45, "jpeg": 125, "gif": 35, "webp": 30, "bmp": 26}
-
-          def emit(s=""):
-              if SUMMARY:
-                  with open(SUMMARY, "a", encoding="utf-8") as f:
-                      f.write(s + "\n")
-
-          def log(*a):
-              print(*a, flush=True)
-
-          def http_get(url):
-              req = Request(url, headers=HEADERS)
-              with urlopen(req, timeout=TIMEOUT) as r:
-                  return r.read(), r.headers.get("Content-Type", ""), r.status
-
-          def classify(b):
-              if b.startswith(b"\x89PNG\r\n\x1a\n"):              return "png",  ".png",  "PNG 图片"
-              if b.startswith(b"\xff\xd8\xff"):                    return "jpeg", ".jpg",  "JPEG 图片"
-              if b.startswith((b"GIF87a", b"GIF89a")):             return "gif",  ".gif",  "GIF 图片"
-              if b[:4] == b"RIFF" and b[8:12] == b"WEBP":          return "webp", ".webp", "WebP 图片"
-              if b[:2] == b"BM":                                   return "bmp",  ".bmp",  "BMP 图片"
-              if b[:2] == b"PK" and b[2:4] in (b"\x03\x04", b"\x05\x06", b"\x07\x08"):
-                  return "zip", ".aowu", "ZIP/APK/JAR 配置包（.aowu / .jar）"
-              if b[:2] == b"\x1f\x8b":                             return "gz",   ".gz",   "GZIP 配置包"
-              s = b[:256].lstrip()
-              if s.startswith((b"{", b"[")):                        return "json",  ".json", "JSON 文本"
-              if s.startswith((b"<", b"<?xml", b"<!")):             return "html",  ".html", "HTML/XML 文本"
-              if len(b) < 512:                                      return "text",  ".txt",  f"短文本/错误页（{len(b)} Bytes）"
-              return "binary", ".bin", "未知二进制"
-
-          def parse_ref(v):
-              """把 'https://x/a.png;md5;HASH' 拆成 (纯URL, 期望md5)。
-              这是本接口的固定格式；旧脚本把整串当 URL 请求，才拿到 36 字节错误页。"""
-              if not isinstance(v, str):
-                  return None, None
-              parts = [p.strip() for p in v.split(";")]
-              url = parts[0]
-              if not url.startswith(("http://", "https://")):
-                  return None, None
-              md5 = None
-              for i, p in enumerate(parts):
-                  if p.lower() == "md5" and i + 1 < len(parts):
-                      c = parts[i + 1].lower()
-                      if len(c) == 32 and all(ch in "0123456789abcdef" for ch in c):
-                          md5 = c
-              return url, md5
-
-          def get_by_path(obj, path):
-              cur = obj
-              for seg in path.lstrip("$").strip(".").split("."):
-                  if not seg: continue
-                  if "[" in seg:
-                      key, _, rest = seg.partition("[")
-                      cur = cur[key]
-                      for idx in rest.rstrip("]").split("]["):
-                          cur = cur[int(idx)]
-                  else:
-                      cur = cur[seg]
-              return cur
-
-          def build_candidates(obj):
-              """字段定死，不再盲扫 sites[] 里几十个 .aowu/.gz/127.0.0.1。"""
-              cands = []
-              if URL_KEY:
-                  try:
-                      cands.append((URL_KEY, get_by_path(obj, URL_KEY)))
-                  except Exception as e:
-                      raise RuntimeError(f"AOWU_URL_KEY={URL_KEY!r} 取不到值：{e}")
-              elif TARGET == "logo":
-                  cands.append(("$.logo", obj.get("logo")))
-              elif TARGET == "jar":
-                  # 配置包模式：收集 sites[].jar 与 ext 里的 .aowu / .gz
-                  for i, s in enumerate(obj.get("sites", [])):
-                      if isinstance(s, dict) and s.get("jar"):
-                          cands.append((f"$.sites[{i}].jar", s["jar"]))
-                      ext = s.get("ext") if isinstance(s, dict) else None
-                      vals = []
-                      if isinstance(ext, str): vals = [ext]
-                      elif isinstance(ext, dict): vals = [v for v in ext.values() if isinstance(v, str)]
-                      for v in vals:
-                          if isinstance(v, str) and (".aowu" in v or v.rstrip(";").endswith(".gz")):
-                              cands.append((f"$.sites[{i}].ext", v))
-              else:  # spider（默认）
-                  cands.append(("$.spider", obj.get("spider")))
-                  cands.append(("$.logo", obj.get("logo")))   # 兜底
-              out = []
-              for label, v in cands:
-                  url, md5 = parse_ref(v)
-                  if url:
-                      out.append((label, url, md5, v))
-              return out
-
-          def save(data, ext, src, note=""):
-              os.makedirs(OUT_DIR, exist_ok=True)
-              # 校验通过后才清空：失败时 jar/ 原样不动
-              for e in os.listdir(OUT_DIR):
-                  if e == "_sync_info.txt": continue
-                  p = os.path.join(OUT_DIR, e)
-                  shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
-              target = os.path.join(OUT_DIR, BASE + ext)
-              with open(target, "wb") as f:
-                  f.write(data)
-              log(f"④ 落盘：{target}（{len(data)} Bytes）来源：{src} {note}")
-              emit(f"- ✅ 产物：`{target}` — {len(data)} Bytes")
-              emit(f"- 来源：{src}")
-              log("=" * 60)
-              log("✅ 全部完成，产物已通过校验")
-
-          def main():
-              emit("## aowu 同步诊断")
-              log("=" * 60)
-              log(f"① 拉取接口：{API_URL}  | TARGET={TARGET}")
-              obj = None
-              if INLINE:
-                  log("   使用 AOWU_JSON_INLINE 内联 JSON（跳过网络）")
-                  obj = json.loads(INLINE)
-              else:
-                  try:
-                      raw, ct, st = http_get(API_URL)
-                      log(f"   HTTP {st} | Content-Type={ct} | {len(raw)} Bytes")
-                      obj = json.loads(raw)
-                  except Exception as e:
-                      emit(f"- ❌ 接口请求失败：`{type(e).__name__}: {e}`")
-                      emit("- 若 GitHub runner 也被 403 拦截：把 JSON 原文粘进 Variables 的 `AOWU_JSON_INLINE` 即可绕过")
-                      raise RuntimeError(f"接口不可达（{type(e).__name__}: {e}）；可改用 AOWU_JSON_INLINE 兜底")
-              emit(f"- 顶层字段：`{', '.join(obj.keys())}`")
-
-              cands = build_candidates(obj)
-              log(f"② 按 AOWU_TARGET={TARGET} 选出 {len(cands)} 个候选（已拆掉 ;md5; 后缀）：")
-              emit(f"- 候选 {len(cands)} 个（TARGET=`{TARGET}`）：")
-              for label, url, md5, raw in cands:
-                  log(f"   {label}\n     URL={url}\n     md5={md5 or '无'}")
-                  emit(f"  - `{label}` → `{url}`" + (f"（期望 md5 `{md5}`）" if md5 else ""))
-              if not cands:
-                  raise RuntimeError("没有可用候选；检查 AOWU_TARGET / AOWU_URL_KEY 是否填对")
-
-              log("③ 依次下载并校验：")
-              diag = []
-              for i, (label, url, md5, raw) in enumerate(cands, 1):
-                  log(f"   [{i}/{len(cands)}] {label}")
-                  try:
-                      data, ct, st = http_get(url)
-                  except Exception as e:
-                      log(f"       ✖ 请求失败：{e}")
-                      diag.append(f"{label}: 请求失败 {e}")
-                      continue
-                  k, ext, human = classify(data)
-                  log(f"       HTTP {st} | {len(data)} Bytes | 实际是：{human} | 前8字节={data[:8].hex()}")
-
-                  if TARGET == "jar":
-                      # 配置包模式：容器/gzip 都合法，不再伪装成 .png
-                      if k in ("zip", "gz"):
-                          return save(data, ext, label, f"（{human}）")
-                      diag.append(f"{label}: {human}，不是配置包")
-                      continue
-
-                  if k in IMG_MIN:
-                      if len(data) < IMG_MIN[k]:
-                          diag.append(f"{label}: 截断的 {k}（{len(data)} < {IMG_MIN[k]} Bytes）")
-                          continue
-                      if md5:
-                          real = hashlib.md5(data).hexdigest()
-                          if real != md5:
-                              log(f"       ✖ md5 不匹配：期望 {md5} / 实际 {real}")
-                              diag.append(f"{label}: md5 不匹配（期望 {md5} / 实际 {real}）")
-                       
+      - name: Commit & Push (每天必提交)
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A jar/
+          git add -f jar/_sync_info.txt
+          if git diff --cached --quiet; then
+            git commit --allow-empty -m "chore: 每日替换同步 $(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M')"
+            echo "✅ 字节完全一致，已写空提交"
+          else
+            git commit -m "chore: 每日替换同步 aowu 图片 ($(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M'))"
+            echo "✅ 已推送替换结果"
+          fi
+          git push
