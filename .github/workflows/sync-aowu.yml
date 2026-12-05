@@ -2,8 +2,9 @@ name: Sync aowu jar Daily
 
 on:
   schedule:
+    # GitHub.com 2026-03 起支持 IANA 时区：北京 03:17（避开整点高峰）
     - cron: "17 3 * * *"
-      timezone: "Asia/Shanghai"   # GitHub.com 2026-03 起支持 IANA 时区，即北京 03:17 
+      timezone: "Asia/Shanghai"
   workflow_dispatch:
 
 permissions:
@@ -17,6 +18,11 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # 二选一：① 在仓库 Secrets 里建 AOWU_API_URL；② 直接把地址填进 parse_jar.py 的 API_URL
+      AOWU_API_URL: ${{ secrets.AOWU_API_URL }}
+      # 可选：看首次运行日志里打印的字段路径后，在仓库 Variables 里指定，如 data.imageUrl
+      AOWU_URL_KEY: ${{ vars.AOWU_URL_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -51,19 +57,28 @@ jobs:
           fi
 
           count=$(find jar -type f | wc -l)
-          png_count=$(find jar -type f -name '*.png' | wc -l)
-          if [ "$count" -eq 0 ] || [ "$png_count" -eq 0 ]; then
-            echo "❌ 未产出有效文件（总 $count / png $png_count），回滚"
+          img_count=$(find jar -type f -name '*.png' | wc -l)
+          if [ "$count" -eq 0 ] || [ "$img_count" -eq 0 ]; then
+            echo "❌ 未产出有效文件（总 $count / 图片 $img_count），回滚"
             rollback
             exit 1
           fi
 
-          # 合法 PNG 至少 45 字节（8B 签名 + 25B IHDR + 12B IEND），且前 8 字节固定
+          # 按文件头识别真实图片类型，拒绝 ZIP/APK、错误页、截断文件
+          # 最小体积：PNG 45B / JPEG 125B / GIF 35B / WEBP 30B / BMP 26B
           while IFS= read -r -d '' f; do
             size=$(stat -c%s "$f")
-            magic=$(od -An -tx1 -N8 "$f" | tr -d ' \n')
-            if [ "$size" -lt 45 ] || [ "$magic" != "89504e470d0a1a0a" ]; then
-              echo "❌ 非法 PNG：$f ($size Bytes)，前8字节=$magic"
+            magic=$(od -An -tx1 -N12 "$f" | tr -d ' \n')
+            case "$magic" in
+              89504e470d0a1a0a*)                 k=png;  min=45 ;;
+              ffd8ff*)                           k=jpeg; min=125 ;;
+              474946383761*|474946383961*)       k=gif;  min=35 ;;
+              52494646????????57454250*)         k=webp; min=30 ;;
+              424d*)                             k=bmp;  min=26 ;;
+              *)                                 k=unknown; min=1 ;;
+            esac
+            if [ "$k" = "unknown" ] || [ "$size" -lt "$min" ]; then
+              echo "❌ 非法图片：$f ($size Bytes, 判定=$k)，前12字节=$magic"
               echo "--- 十六进制 ---"
               od -An -tx1 -N64 "$f"
               echo "--- 可打印文本 ---"
@@ -71,9 +86,10 @@ jobs:
               rollback
               exit 1
             fi
+            echo "  ✔ $f  $size Bytes  $k"
           done < <(find jar -type f -name '*.png' -print0)
 
-          echo "✅ 已清空并重新写入 $count 个文件（PNG $png_count），校验通过"
+          echo "✅ 已清空并重新写入 $count 个文件（图片 $img_count），校验通过"
           find jar -type f -printf '%p  %s Bytes\n' | sort
 
       - name: Write sync info (保证每天必有变更)
