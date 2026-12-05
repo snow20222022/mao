@@ -3,7 +3,7 @@ name: Sync aowu jar Daily
 on:
   schedule:
     - cron: "17 3 * * *"
-      timezone: "Asia/Shanghai"   # 北京 03:17
+      timezone: "Asia/Shanghai"
   workflow_dispatch:
 
 permissions:
@@ -17,9 +17,6 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      AOWU_API_URL: ${{ secrets.AOWU_API_URL }}
-      AOWU_URL_KEY: ${{ vars.AOWU_URL_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,35 +28,22 @@ jobs:
         with:
           python-version: "3.11"
 
-      # 下载、判型、解包、校验、落盘全部由脚本闭环完成
-      - name: Sync jar (脚本内闭环校验)
-        run: python3 scripts/parse_jar.py
-
-      - name: Verify artifact (兜底复核，精确报错)
+      - name: Replace jar (全量同名替换)
         run: |
-          python3 - <<'PY'
-          import pathlib, sys
-          files = [p for p in pathlib.Path("jar").rglob("*")
-                   if p.is_file() and p.name != "_sync_info.txt"]
-          if not files:
-              sys.exit("❌ jar/ 下没有产物，脚本未落盘")
-          for p in files:
-              b = p.read_bytes()
-              if b.startswith(b"\x89PNG\r\n\x1a\n"):    k, lo = "PNG",  45
-              elif b.startswith(b"\xff\xd8\xff"):       k, lo = "JPEG", 125
-              elif b.startswith((b"GIF87a",b"GIF89a")): k, lo = "GIF",  35
-              elif b[:4]==b"RIFF" and b[8:12]==b"WEBP": k, lo = "WebP", 30
-              elif b[:2]==b"BM":                        k, lo = "BMP",  26
-              else:
-                  if b[:2] == b"PK":
-                      sys.exit(f"❌ {p} 是 ZIP/APK/JAR 容器（前8字节={b[:8].hex()}），不是图片，"
-                               f"请检查 AOWU_URL_KEY 是否指到了 apk/log 字段")
-                  sys.exit(f"❌ {p} 不是受支持的图片（前8字节={b[:8].hex()}，"
-                           f"前120字节={b[:120]!r}）")
-              if len(b) < lo:
-                  sys.exit(f"❌ {p} 是截断的 {k}（{len(b)} Bytes < {lo} Bytes）")
-              print(f"  ✔ {p}  {len(b)} Bytes  {k}")
-          PY
+          set -euo pipefail
+          mkdir -p jar
+          rm -rf /tmp/jar_backup
+          cp -a jar /tmp/jar_backup
+          find jar -mindepth 1 -delete
+          python3 scripts/parse_jar.py
+          count=$(find jar -type f | wc -l)
+          if [ "$count" -eq 0 ]; then
+            echo "❌ 脚本未产出文件，回滚"
+            rm -rf jar
+            mv /tmp/jar_backup jar
+            exit 1
+          fi
+          echo "✅ 已清空并重新写入 $count 个文件"
 
       - name: Write sync info (保证每天必有变更)
         env:
@@ -69,19 +53,23 @@ jobs:
           set -euo pipefail
           ts=$(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M:%S %z')
           count=$(find jar -type f ! -name '_sync_info.txt' | wc -l)
-          fp=$(find jar -type f ! -name '_sync_info.txt' -exec sha256sum {} + \
-               | awk '{print $1}' | sort | sha256sum | cut -d' ' -f1)
+          fp=$(find jar -type f ! -name '_sync_info.txt' -exec sha256sum {} \; | sort | sha256sum | cut -d' ' -f1)
           printf 'last_sync=%s\nrun_id=%s\nrun_number=%s\nfile_count=%s\nfingerprint=%s\n' \
             "$ts" "$RUN_ID" "$RUN_NUMBER" "$count" "$fp" > jar/_sync_info.txt
-          echo "同步标记已写入：$ts  fingerprint=$fp"
+          echo "同步标记已写入：$ts"
 
-      - name: Commit & Push
+      - name: Commit & Push (每天必提交)
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A jar/
           git add -f jar/_sync_info.txt
-          git commit --allow-empty -m "chore: 每日替换同步 aowu 图片 ($(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M'))"
+          if git diff --cached --quiet; then
+            git commit --allow-empty -m "chore: 每日替换同步 $(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M')"
+            echo "✅ 字节完全一致，已写空提交"
+          else
+            git commit -m "chore: 每日替换同步 aowu 图片 ($(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M'))"
+            echo "✅ 已推送替换结果"
+          fi
           git push
-          echo "✅ 已推送"
