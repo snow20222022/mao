@@ -2,9 +2,8 @@ name: Sync aowu jar Daily
 
 on:
   schedule:
-    # GitHub.com 2026-03 起支持 IANA 时区：北京 03:17（避开整点高峰）
     - cron: "17 3 * * *"
-      timezone: "Asia/Shanghai"
+      timezone: "Asia/Shanghai"   # 北京 03:17
   workflow_dispatch:
 
 permissions:
@@ -19,9 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      # 二选一：① 在仓库 Secrets 里建 AOWU_API_URL；② 直接把地址填进 parse_jar.py 的 API_URL
       AOWU_API_URL: ${{ secrets.AOWU_API_URL }}
-      # 可选：看首次运行日志里打印的字段路径后，在仓库 Variables 里指定，如 data.imageUrl
       AOWU_URL_KEY: ${{ vars.AOWU_URL_KEY }}
     steps:
       - name: Checkout
@@ -34,63 +31,35 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Replace jar (全量同名替换 + 产物校验)
+      # 下载、判型、解包、校验、落盘全部由脚本闭环完成
+      - name: Sync jar (脚本内闭环校验)
+        run: python3 scripts/parse_jar.py
+
+      - name: Verify artifact (兜底复核，精确报错)
         run: |
-          set -euo pipefail
-
-          rollback() {
-            echo "↩️ 回滚到本次运行前的 jar/"
-            rm -rf jar
-            mv /tmp/jar_backup jar
-          }
-
-          mkdir -p jar
-          rm -rf /tmp/jar_backup
-          cp -a jar /tmp/jar_backup
-          find jar -mindepth 1 -delete
-
-          # 脚本自身报错也要回滚，否则 jar 被清空且无人恢复
-          if ! python3 scripts/parse_jar.py; then
-            echo "❌ parse_jar.py 执行失败，回滚"
-            rollback
-            exit 1
-          fi
-
-          count=$(find jar -type f | wc -l)
-          img_count=$(find jar -type f -name '*.png' | wc -l)
-          if [ "$count" -eq 0 ] || [ "$img_count" -eq 0 ]; then
-            echo "❌ 未产出有效文件（总 $count / 图片 $img_count），回滚"
-            rollback
-            exit 1
-          fi
-
-          # 按文件头识别真实图片类型，拒绝 ZIP/APK、错误页、截断文件
-          # 最小体积：PNG 45B / JPEG 125B / GIF 35B / WEBP 30B / BMP 26B
-          while IFS= read -r -d '' f; do
-            size=$(stat -c%s "$f")
-            magic=$(od -An -tx1 -N12 "$f" | tr -d ' \n')
-            case "$magic" in
-              89504e470d0a1a0a*)                 k=png;  min=45 ;;
-              ffd8ff*)                           k=jpeg; min=125 ;;
-              474946383761*|474946383961*)       k=gif;  min=35 ;;
-              52494646????????57454250*)         k=webp; min=30 ;;
-              424d*)                             k=bmp;  min=26 ;;
-              *)                                 k=unknown; min=1 ;;
-            esac
-            if [ "$k" = "unknown" ] || [ "$size" -lt "$min" ]; then
-              echo "❌ 非法图片：$f ($size Bytes, 判定=$k)，前12字节=$magic"
-              echo "--- 十六进制 ---"
-              od -An -tx1 -N64 "$f"
-              echo "--- 可打印文本 ---"
-              head -c 200 "$f" | cat -v
-              rollback
-              exit 1
-            fi
-            echo "  ✔ $f  $size Bytes  $k"
-          done < <(find jar -type f -name '*.png' -print0)
-
-          echo "✅ 已清空并重新写入 $count 个文件（图片 $img_count），校验通过"
-          find jar -type f -printf '%p  %s Bytes\n' | sort
+          python3 - <<'PY'
+          import pathlib, sys
+          files = [p for p in pathlib.Path("jar").rglob("*")
+                   if p.is_file() and p.name != "_sync_info.txt"]
+          if not files:
+              sys.exit("❌ jar/ 下没有产物，脚本未落盘")
+          for p in files:
+              b = p.read_bytes()
+              if b.startswith(b"\x89PNG\r\n\x1a\n"):    k, lo = "PNG",  45
+              elif b.startswith(b"\xff\xd8\xff"):       k, lo = "JPEG", 125
+              elif b.startswith((b"GIF87a",b"GIF89a")): k, lo = "GIF",  35
+              elif b[:4]==b"RIFF" and b[8:12]==b"WEBP": k, lo = "WebP", 30
+              elif b[:2]==b"BM":                        k, lo = "BMP",  26
+              else:
+                  if b[:2] == b"PK":
+                      sys.exit(f"❌ {p} 是 ZIP/APK/JAR 容器（前8字节={b[:8].hex()}），不是图片，"
+                               f"请检查 AOWU_URL_KEY 是否指到了 apk/log 字段")
+                  sys.exit(f"❌ {p} 不是受支持的图片（前8字节={b[:8].hex()}，"
+                           f"前120字节={b[:120]!r}）")
+              if len(b) < lo:
+                  sys.exit(f"❌ {p} 是截断的 {k}（{len(b)} Bytes < {lo} Bytes）")
+              print(f"  ✔ {p}  {len(b)} Bytes  {k}")
+          PY
 
       - name: Write sync info (保证每天必有变更)
         env:
@@ -100,21 +69,19 @@ jobs:
           set -euo pipefail
           ts=$(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M:%S %z')
           count=$(find jar -type f ! -name '_sync_info.txt' | wc -l)
-          # 只取哈希列、不含路径，文件名变化不会让 fingerprint 漂移
           fp=$(find jar -type f ! -name '_sync_info.txt' -exec sha256sum {} + \
                | awk '{print $1}' | sort | sha256sum | cut -d' ' -f1)
           printf 'last_sync=%s\nrun_id=%s\nrun_number=%s\nfile_count=%s\nfingerprint=%s\n' \
             "$ts" "$RUN_ID" "$RUN_NUMBER" "$count" "$fp" > jar/_sync_info.txt
           echo "同步标记已写入：$ts  fingerprint=$fp"
 
-      - name: Commit & Push (每天必提交)
+      - name: Commit & Push
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A jar/
           git add -f jar/_sync_info.txt
-          # _sync_info.txt 每次重写必然有 diff；--allow-empty 仅作兜底
           git commit --allow-empty -m "chore: 每日替换同步 aowu 图片 ($(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M'))"
           git push
           echo "✅ 已推送"
