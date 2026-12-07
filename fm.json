@@ -821,18 +821,18 @@
       "changeable": 1,
       "genre": "shortdrama"
     },
-   {
-      "name": "🔆橘汁┃快速",
-      "key": "Juzhi",
+  {
+      "name": "🔆┃雪梨┃快速",
+      "key": "AppPtbXpguo",
       "type": 3,
-      "api": "csp_JuzhiAmns",
+      "api": "csp_AppPtbAmns",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
-      "ext": "Juzhi"
+      "ext": "Xpguo"
     },
     {
-      "name": "🔆热播┃快速",
+      "name": "🔆┃热播┃快速",
       "key": "Rbys",
       "type": 3,
       "api": "csp_RbysAmns",
@@ -842,7 +842,7 @@
       "ext": "Rbys"
     },
     {
-      "name": "🔆杜北┃秒播",
+      "name": "🔆┃杜北┃快速",
       "key": "Dubk",
       "type": 3,
       "api": "csp_DubkAmns",
@@ -852,7 +852,7 @@
       "ext": "Dubk"
     },
     {
-      "name": "🔆荐片┃快速",
+      "name": "🔆┃荐片┃快速",
       "key": "JPian",
       "type": 3,
       "api": "csp_JPianAmns",
@@ -862,7 +862,7 @@
       "ext": "JPian"
     },
     {
-      "name": "🔆爱看┃采集",
+      "name": "🔆┃爱看┃采集",
       "key": "AiBot",
       "type": 3,
       "api": "csp_AiBotAmns",
