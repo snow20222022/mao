@@ -74,8 +74,8 @@
     },
 
    {
-      "key": "0",
-      "name": "---0---"
+      "key": "00",
+      "name": "---00---"
     },
 
    {
@@ -278,9 +278,99 @@
       "changeable": 1,
       "ext": "AppV7Xhr"
     },
-       {
+{
       "key": "02",
       "name": "---02---"
+    },
+{
+      "key": "虎斑免登录夸克",
+      "name": "虎斑免登录夸克",
+      "type": 3,
+      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/虎斑免登录夸克.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+
+{
+      "key": "花卷免登录夸克",
+      "name": "花卷免登录夸克",
+      "type": 3,
+      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/花卷免登录夸克.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+
+
+{
+      "key": "快映免登录夸克",
+      "name": "快映免登录夸克",
+      "type": 3,
+      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/快映免登录夸克.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+
+
+{
+      "key": "欧歌免登录夸克",
+      "name": "欧歌免登录夸克",
+      "type": 3,
+      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/欧歌免登录夸克.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+
+
+{
+      "key": "木偶免登录夸克",
+      "name": "木偶免登录夸克",
+      "type": 3,
+      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/木偶免登录夸克.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+
+
+{
+      "key": "玩偶免登录夸克",
+      "name": "玩偶免登录夸克",
+      "type": 3,
+      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/玩偶免登录夸克.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+
+
+{
+      "key": "二小免登录夸克",
+      "name": "二小免登录夸克",
+      "type": 3,
+      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/二小免登录夸克.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+
+
+{
+      "key": "多多免登录夸克",
+      "name": "多多免登录夸克",
+      "type": 3,
+      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/多多免登录夸克.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+
+       {
+      "key": "03",
+      "name": "---03---"
     },
 
 //https://clun.top/box.json
@@ -433,8 +523,8 @@
 		},
 
 {
-      "key": "03",
-      "name": "---03---"
+      "key": "04",
+      "name": "---04---"
     },
 
 //老张  https://zhangqun1818.serv00.net/zq/api.json
@@ -670,8 +760,8 @@
         },
 
 {
-      "key": "04",
-      "name": "---04---"
+      "key": "05",
+      "name": "---05---"
     },
 
 
@@ -871,8 +961,8 @@
       "changeable": 1
     },
    {
-      "key": "4",
-      "name": "---4---"
+      "key": "06",
+      "name": "---06---"
     },
 
   {
