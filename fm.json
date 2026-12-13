@@ -15,25 +15,8 @@
   "lives": [
 
 
-{
-      "name": "🦋 蝴蝶影视｜Tg：@huliys9",
-      "type": 0,
-      "url": "https://lytvs.top/py/custom_lives.m3u",
-      "ua": "okhttp/5.3.2"
-    },
- {
-      "name": "星辰大海",
-      "type": 0,
-      "url": "https://hrtv.118138.xyz/tv_proxy.m3u"
-    },
 
-    {
-      "name": "Kimentanm",
-      "type": 0,
-      "url": "https://down.nigx.cn/raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
-      "playerType": 2
-    },
-   {
+     {
       "name": "👖裤佬IPTV直播精简",
       "type": 0,
       "url": "https://gh-proxy.org/https://github.com/mhmdxahmd/mafly/blob/main/MAfly1/mafly.m3u"
@@ -49,6 +32,17 @@
       "name": "直播",
       "type": 0,
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/a2256569/tv/refs/heads/main/sdzb.txt"
+    },
+{
+      "name": "🦋 蝴蝶影视｜Tg：@huliys9",
+      "type": 0,
+      "url": "https://lytvs.top/py/custom_lives.m3u",
+      "ua": "okhttp/5.3.2"
+    },
+ {
+      "name": "星辰大海",
+      "type": 0,
+      "url": "https://hrtv.118138.xyz/tv_proxy.m3u"
     },
 
  {
@@ -277,6 +271,55 @@
       "quickSearch": 1,
       "changeable": 1,
       "ext": "AppV7Xhr"
+    },
+ {
+      "name": "🔆┃雪梨┃快速",
+      "key": "AppPtbXpguo",
+      "type": 3,
+      "api": "csp_AppPtbAmns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "Xpguo"
+    },
+    {
+      "name": "🔆┃热播┃快速",
+      "key": "Rbys",
+      "type": 3,
+      "api": "csp_RbysAmns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "Rbys"
+    },
+    {
+      "name": "🔆┃杜北┃快速",
+      "key": "Dubk",
+      "type": 3,
+      "api": "csp_DubkAmns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "Dubk"
+    },
+    {
+      "name": "🔆┃荐片┃快速",
+      "key": "JPian",
+      "type": 3,
+      "api": "csp_JPianAmns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "JPian"
+    },
+    {
+      "name": "🔆┃爱看┃采集",
+      "key": "AiBot",
+      "type": 3,
+      "api": "csp_AiBotAmns",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
     },
 {
       "key": "02",
@@ -911,89 +954,23 @@
       "changeable": 1,
       "genre": "shortdrama"
     },
-  {
-      "name": "🔆┃雪梨┃快速",
-      "key": "AppPtbXpguo",
-      "type": 3,
-      "api": "csp_AppPtbAmns",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "ext": "Xpguo"
-    },
-    {
-      "name": "🔆┃热播┃快速",
-      "key": "Rbys",
-      "type": 3,
-      "api": "csp_RbysAmns",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "ext": "Rbys"
-    },
-    {
-      "name": "🔆┃杜北┃快速",
-      "key": "Dubk",
-      "type": 3,
-      "api": "csp_DubkAmns",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "ext": "Dubk"
-    },
-    {
-      "name": "🔆┃荐片┃快速",
-      "key": "JPian",
-      "type": 3,
-      "api": "csp_JPianAmns",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "ext": "JPian"
-    },
-    {
-      "name": "🔆┃爱看┃采集",
-      "key": "AiBot",
-      "type": 3,
-      "api": "csp_AiBotAmns",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1
-    },
+ 
    {
       "key": "06",
       "name": "---06---"
     },
 
   {
-      "name": "📡Bili┃Live",
-      "key": "Bilive",
+      "name": "🎉┃影视┃哔哩",
+      "key": "BiliYs",
       "type": 3,
-      "api": "csp_BiliveAmns",
+      "api": "csp_BiliYsAmns",
       "searchable": 1,
       "quickSearch": 1,
-      "changeable": 1,
-      "style": {
-        "type": "rect",
-        "ratio": 1.433
-      }
+      "changeable": 1
     },
     {
-      "name": "📡虎牙┃Live",
-      "key": "HuyaLive",
-      "type": 3,
-      "api": "csp_HuyaLiveAmns",
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1,
-      "style": {
-        "type": "rect",
-        "ratio": 1.433
-      }
-    },
-
- {
-      "name": "🎉合集┃Bili",
+      "name": "🎉┃合集┃哔哩",
       "key": "BiliHeji",
       "type": 3,
       "api": "csp_BiliAmns",
@@ -1011,7 +988,7 @@
       }
     },
     {
-      "name": "🎉歌曲┃Bili",
+      "name": "🎉┃歌曲┃哔哩",
       "key": "BiliGequ",
       "type": 3,
       "api": "csp_BiliAmns",
@@ -1028,7 +1005,7 @@
       }
     },
     {
-      "name": "🎉戏曲┃Bili",
+      "name": "🎉┃戏曲┃哔哩",
       "key": "BiliXiqu",
       "type": 3,
       "api": "csp_BiliAmns",
@@ -1200,6 +1177,16 @@
       "type": 3,
       "url": "Web"
     },
+{
+      "name": "嗷呜",
+      "type": 0,
+      "url": "https://free.maccms.xyz?url="
+    },
+    {
+      "name": "真帅",
+      "type": 0,
+      "url": "https://jx.77flv.cc/?url="
+   },
     {
       "name": "ikun",
       "type": 0,
