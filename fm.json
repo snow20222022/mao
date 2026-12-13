@@ -519,14 +519,7 @@
 			"changeable": 0,
 			"api": "https://v6.gh-proxy.org/https://github.com/snow20222022/kjh998/blob/main/py/4K影视.py"  
                },
-               {
-			"key": "maiyoux_live",
-			"name": "⚧maiyoux_live.py",
-			"type": 3,
-                        "searchable": 1,
-			"changeable": 0,
-			"api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/maiyoux_live.py"
-		},
+              
               {
                  "key": "拾光影视",
                  "name": "🐬[追剧]拾光影视.js",
@@ -535,37 +528,7 @@
                  "changeable": 0
     },
 
-    {
-      "key": "腾爱优芒B",
-      "name": "🐬[追剧]腾爱优芒B.py",
-      "type": 3,
-      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/kjh998/blob/main/py/腾爱优芒B.py",
-       "searchable":1,
-       "quickSearch":0
-
-    },
-    
-   	
- {
-	"key": "红果短剧",
-	"name": "🐬[短剧]红果短剧(关梯)",
-	"type": 3,
-	"api": "https://axisnow.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/hongguo.py",
-       "searchable":1,
-       "quickSearch":0
-
-		},
-{
-	"key": "百度短剧",
-	"name": "🐬[短剧]百度短剧",
-	"type": 3,
-	"api": "https://v6.gh-proxy.org/https://github.com/snow20222022/kjh998/blob/main/jar_js/百度短剧.js",
-       "searchable":1,
-       "quickSearch":0
-
-		},
-
-{
+   {
       "key": "04",
       "name": "---04---"
     },
@@ -801,7 +764,14 @@
         "categories": ["动作片", "喜剧片", "爱情片 ", "科幻片", "恐怖片", "剧情片", "战争片", "国产剧", "欧美剧", "韩剧", "日剧", "港剧", "台剧 ", "泰剧", "纪录片", "海外剧", "大陆综艺", "日韩综艺", "港台综艺", "欧美综艺", "国产动漫", "日韩动漫", "欧美动漫 ", "动画片", "港台动漫", "海外动漫", "演唱会", "篮球", "足球", "预告片", "影视解说", "爽文短剧", "写真热舞", "4K电影", "有声动漫", "女频恋爱", "反转爽剧", "古装仙侠", "年代穿越", "脑洞悬疑", "现代都市", "邵氏电影", "Netflix电影", "Netflix自制剧", "擦边短剧", "科普学习", "漫剧",],
             "jar": "https://gh-proxy.org/https://github.com/jingyi251/a/blob/main/a/xyqxbpq新.jar"
         },
-
+ {
+			"key": "maiyoux_live",
+			"name": "⚧maiyoux_live.py",
+			"type": 3,
+                        "searchable": 1,
+			"changeable": 0,
+			"api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/maiyoux_live.py"
+		},
 {
       "key": "05",
       "name": "---05---"
