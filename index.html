@@ -244,4 +244,97 @@ function play(){
 }
 function load(autoplay){
   const t = TRACKS[queue[pos]];
-  
+  if (!t) return;
+  audio.src = t.url;
+  audio.load();
+  $('title').textContent = t.name;
+  sub(random ? '随机播放中' : '列表顺序播放');
+  $('seek').value = 0;
+  $('cur').textContent = '0:00';
+  $('dur').textContent = '0:00';
+  badge(autoplay ? '加载中…' : '已暂停');
+  mark();
+  if (autoplay) play();
+}
+function step(d){
+  if (!queue.length) buildQueue();
+  pos += d;
+  if (pos >= queue.length){ buildQueue(); pos = 0; }
+  if (pos < 0) pos = queue.length - 1;
+  load(true);
+}
+
+/* 关键：所有状态都由 audio 事件驱动，音源挂了也能给出明确反馈 */
+audio.addEventListener('loadedmetadata', () => { $('dur').textContent = fmt(audio.duration); });
+audio.addEventListener('timeupdate', () => {
+  if (dragging || !isFinite(audio.duration) || audio.duration <= 0) return;
+  $('cur').textContent = fmt(audio.currentTime);
+  $('seek').value = (audio.currentTime / audio.duration) * 100;
+});
+audio.addEventListener('play',    syncUI);
+audio.addEventListener('pause',   syncUI);
+audio.addEventListener('playing', () => { failStreak = 0; syncUI(); });
+audio.addEventListener('waiting', () => badge('缓冲中…'));
+audio.addEventListener('ended', () => {
+  if (loop){ audio.currentTime = 0; play(); return; }
+  step(1);
+});
+audio.addEventListener('error', () => {
+  const code = audio.error && audio.error.code;
+  if (code === 1) return;                 // 主动切歌触发的 abort，不算故障
+  const why = {
+    2: '网络错误（音源连不上）',
+    3: '音频解码失败',
+    4: '音源地址不可用或格式不支持'
+  }[code] || '音源加载失败';
+  card.classList.remove('playing');
+  $('play').textContent = '▶';
+  failStreak++;
+  if (failStreak > TRACKS.length){
+    badge('音源不可用');
+    sub('已试完全部曲目，请检查网络或换成自己的音频');
+  } else {
+    badge('音源异常');
+    sub(why + ' · 自动切下一首');
+    setTimeout(() => step(1), 700);      // 有上限，不会死循环
+  }
+});
+
+$('play').onclick = () => {
+  if (pos < 0){ buildQueue(); pos = 0; load(true); return; }
+  audio.paused ? play() : audio.pause();
+};
+$('next').onclick = () => { failStreak = 0; step(1); };
+$('prev').onclick = () => {
+  failStreak = 0;
+  audio.currentTime > 3 ? (audio.currentTime = 0) : step(-1);
+};
+$('shuffle').onclick = e => {
+  random = !random;
+  e.currentTarget.classList.toggle('on', random);
+  failStreak = 0;
+  buildQueue(); pos = 0;
+  load(!audio.paused);
+  sub(random ? '已重新洗牌' : '按列表顺序');
+};
+$('loop').onclick = e => {
+  loop = !loop;
+  e.currentTarget.classList.toggle('on', loop);
+  sub(loop ? '单曲循环已开启' : '单曲循环已关闭');
+};
+$('seek').addEventListener('input', e => {
+  dragging = true;
+  if (isFinite(audio.duration)) $('cur').textContent = fmt(audio.duration * e.target.value / 100);
+});
+$('seek').addEventListener('change', e => {
+  if (isFinite(audio.duration) && audio.duration > 0)
+    audio.currentTime = audio.duration * e.target.value / 100;
+  dragging = false;
+});
+$('vol').addEventListener('input', e => audio.volume = +e.target.value);
+
+renderList();
+buildQueue();
+</script>
+</body>
+</html>
