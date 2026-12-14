@@ -1,30 +1,247 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""把 audio/ 目录下的 mp3 内嵌进 HTML，生成完全离线的单文件版。
-用法：把 mp3 放进 audio/，然后 python3 生成单文件版.py
-"""
-import base64, os, re
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我的站 · 随机电台</title>
+<style>
+  :root{
+    --glass: rgba(255,255,255,.08);
+    --line: rgba(255,255,255,.14);
+    --txt: #f3f0ff;
+    --dim: rgba(243,240,255,.55);
+    --accent: #a78bfa;
+    --accent2: #5eead4;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%;margin:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--txt);
+    background:#0b0a1a;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px 16px 40px;
+    overflow-x:hidden;
+  }
+  .bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+  .bg::before,.bg::after{
+    content:"";position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;
+    animation:float 18s ease-in-out infinite alternate;
+  }
+  .bg::before{width:420px;height:420px;background:#7c3aed;top:-120px;left:-100px}
+  .bg::after{width:400px;height:400px;background:#0d9488;bottom:-160px;right:-120px;animation-delay:-9s}
+  @keyframes float{to{transform:translate(40px,60px) scale(1.15)}}
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-AUDIO_DIR = os.path.join(BASE, 'audio')
-TPL = os.path.join(BASE, '随机电台_源码版.html')
-OUT = os.path.join(BASE, '随机电台_完整单文件版.html')
+  .card{
+    width:100%;max-width:420px;
+    background:var(--glass);
+    border:1px solid var(--line);
+    border-radius:26px;
+    padding:26px 22px 20px;
+    backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    box-shadow:0 24px 70px rgba(0,0,0,.45);
+  }
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+  .brand{font-size:15px;font-weight:600;letter-spacing:.5px}
+  .brand small{display:block;font-weight:400;font-size:11px;color:var(--dim);letter-spacing:1.5px;margin-top:3px}
+  .badge{
+    font-size:11px;color:var(--accent2);border:1px solid rgba(94,234,212,.35);
+    background:rgba(94,234,212,.08);padding:5px 10px;border-radius:99px;
+    white-space:nowrap;
+  }
 
-def title(fn):
-    return os.path.splitext(fn)[0].replace('-', ' ').replace('_', ' ').title()
+  .disc-wrap{display:flex;justify-content:center;margin:6px 0 18px}
+  .disc{
+    width:190px;height:190px;border-radius:50%;position:relative;
+    background:
+      repeating-radial-gradient(circle at 50% 50%,#1b1b22 0 2px,#26262f 2px 4px),
+      #1b1b22;
+    box-shadow:0 0 0 8px rgba(255,255,255,.04),0 18px 45px rgba(0,0,0,.55),inset 0 0 30px rgba(0,0,0,.8);
+    display:grid;place-items:center;
+    animation:spin 14s linear infinite;animation-play-state:paused;
+  }
+  .card.playing .disc{animation-play-state:running}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .label{
+    width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),#6d28d9 55%,var(--accent2));
+    font-size:26px;color:#fff;box-shadow:0 4px 18px rgba(167,139,250,.5);
+  }
+  .label::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#0b0a1a}
 
-files = sorted(f for f in os.listdir(AUDIO_DIR) if f.lower().endswith(('.mp3','.wav','.ogg','.m4a')))
-if not files:
-    raise SystemExit('audio/ 里没有音频文件')
+  .eq{display:flex;gap:3px;justify-content:center;height:16px;margin-bottom:12px;opacity:.35;transition:opacity .3s}
+  .card.playing .eq{opacity:1}
+  .eq i{width:3px;height:100%;border-radius:2px;background:var(--accent2);animation:bar .9s ease-in-out infinite alternate;animation-play-state:paused}
+  .card.playing .eq i{animation-play-state:running}
+  .eq i:nth-child(2){animation-duration:.6s;animation-delay:-.2s}
+  .eq i:nth-child(3){animation-duration:1.1s;animation-delay:-.4s}
+  .eq i:nth-child(4){animation-duration:.75s;animation-delay:-.1s}
+  .eq i:nth-child(5){animation-duration:.95s;animation-delay:-.3s}
+  @keyframes bar{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
 
-items = []
-for fn in files:
-    mime = 'audio/mpeg' if fn.endswith('.mp3') else ('audio/wav' if fn.endswith('.wav') else 'audio/ogg')
-    b64 = base64.b64encode(open(os.path.join(AUDIO_DIR, fn), 'rb').read()).decode()
-    items.append("  { name:'%s', mime:'%s', b64:'%s' }" % (title(fn), mime, b64))
+  h2{font-size:19px;margin:0 0 6px;text-align:center;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub{text-align:center;font-size:12px;color:var(--dim);margin:0 0 20px;min-height:16px}
 
-s = open(TPL, encoding='utf-8').read()
-s = re.sub(r'const AUDIO_DATA = \[.*?\n\];',
-           'const AUDIO_DATA = [\n' + ',\n'.join(items) + '\n];', s, flags=re.S)
-open(OUT, 'w', encoding='utf-8').write(s)
-print('已生成:', OUT, os.path.getsize(OUT), 'bytes,', len(files), '首')
+  .seek{width:100%;appearance:none;-webkit-appearance:none;height:5px;border-radius:99px;background:rgba(255,255,255,.14);outline:none}
+  .seek::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(167,139,250,.2);cursor:pointer}
+  .seek::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:var(--accent);cursor:pointer}
+  .times{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:7px;font-variant-numeric:tabular-nums}
+
+  .controls{display:flex;align-items:center;justify-content:center;gap:14px;margin:20px 0 14px}
+  button{
+    border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);
+    width:42px;height:42px;border-radius:50%;font-size:16px;cursor:pointer;
+    display:grid;place-items:center;transition:.2s;
+  }
+  button:hover{background:rgba(255,255,255,.14);transform:translateY(-2px)}
+  button:active{transform:scale(.94)}
+  button.primary{
+    width:60px;height:60px;font-size:22px;border:0;
+    background:linear-gradient(135deg,var(--accent),#6d28d9);
+    box-shadow:0 8px 24px rgba(109,40,217,.5);
+  }
+  button.on{color:var(--accent2);border-color:rgba(94,234,212,.45);background:rgba(94,234,212,.1)}
+
+  .volrow{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:11px;margin-bottom:14px}
+  .volrow .seek{height:4px}
+
+  details{border-top:1px solid var(--line);padding-top:12px}
+  summary{cursor:pointer;font-size:12px;color:var(--dim);list-style:none;display:flex;justify-content:space-between}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"▾"}
+  details[open] summary::after{content:"▴"}
+  ul{list-style:none;padding:8px 0 0;margin:0;max-height:190px;overflow:auto}
+  li{
+    display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:10px;
+    font-size:12px;cursor:pointer;color:var(--dim);transition:.2s;
+  }
+  li:hover{background:rgba(255,255,255,.06);color:var(--txt)}
+  li.active{color:var(--accent2);background:rgba(94,234,212,.08)}
+  li span:first-child{width:20px;text-align:center;opacity:.7;font-variant-numeric:tabular-nums}
+  li span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  footer{text-align:center;font-size:10px;color:rgba(243,240,255,.3);margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<main class="card" id="card">
+  <header>
+    <div class="brand">随机电台<small>RANDOM RADIO</small></div>
+    <div class="badge" id="badge">已就绪</div>
+  </header>
+
+  <div class="disc-wrap"><div class="disc"><div class="label">♪</div></div></div>
+  <div class="eq"><i></i><i></i><i></i><i></i><i></i></div>
+
+  <h2 id="title">点一下，随机来一首</h2>
+  <p class="sub" id="sub">在线音源 · 无需登录</p >
+
+  <input class="seek" id="seek" type="range" min="0" max="100" step="0.1" value="0">
+  <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+
+  <div class="controls">
+    <button id="shuffle" class="on" title="随机播放">🔀</button>
+    <button id="prev" title="上一首">⏮</button>
+    <button id="play" class="primary" title="播放/暂停">▶</button>
+    <button id="next" title="下一首">⏭</button>
+    <button id="loop" title="单曲循环">🔁</button>
+  </div>
+
+  <div class="volrow"><span>🔊</span><input class="seek" id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></div>
+
+  <details>
+    <summary>播放列表 <span id="count"></span></summary>
+    <ul id="list"></ul>
+  </details>
+
+  <footer>音源：已内嵌本地音频 · 完全离线可用，无外部请求</footer>
+</main>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+/* 音频已内嵌在文件里，运行时转为本地 Blob URL。
+   不请求任何外部域名：无网络、无跨域、无混合内容、无防盗链。 */
+/* ↓↓↓ 4 条 __B64_N__ 为音频的 base64 数据（共约 2.88 MB，聊天中无法完整贴出）。
+   用同目录的「生成单文件版.py」一键填入，或直接下载已交付的
+   「随机电台_单文件版.html」——那个文件就是本源码填好数据后的成品。 */
+const AUDIO_DATA = [
+  { name:'Viper', mime:'audio/mpeg', b64:'__B64_1__' },
+  { name:'Concert Crowd', mime:'audio/mpeg', b64:'__B64_2__' },
+  { name:'Bass Guitar', mime:'audio/mpeg', b64:'__B64_3__' },
+  { name:'Drums', mime:'audio/mpeg', b64:'__B64_4__' }
+];
+function toBlobUrl(item){
+  const bin = atob(item.b64), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([buf], { type: item.mime }));
+}
+const TRACKS = AUDIO_DATA.map(t => ({ name: t.name, url: toBlobUrl(t) }));
+
+const $ = id => document.getElementById(id);
+const audio = $('audio'), card = $('card');
+let queue = [], pos = -1, random = true, loop = false;
+let failStreak = 0, dragging = false;
+
+audio.volume = 0.8;
+
+const badge = t => $('badge').textContent = t;
+const sub   = t => $('sub').textContent = t;
+const fmt = s => {
+  if (!isFinite(s) || s < 0) return '0:00';
+  const m = Math.floor(s / 60), x = Math.floor(s % 60);
+  return m + ':' + String(x).padStart(2, '0');
+};
+function shuffle(a){
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function buildQueue(){
+  queue = random ? shuffle(TRACKS.map((_, i) => i)) : TRACKS.map((_, i) => i);
+  pos = -1;
+}
+function renderList(){
+  $('count').textContent = TRACKS.length + ' 首';
+  $('list').innerHTML = TRACKS.map((t, i) =>
+    `<li data-i="${i}"><span>${String(i + 1).padStart(2, '0')}</span><span>${t.name}</span></li>`
+  ).join('');
+  [...$('list').children].forEach(li => li.onclick = () => {
+    random = false; $('shuffle').classList.remove('on');
+    queue = TRACKS.map((_, k) => k);
+    pos = +li.dataset.i;
+    failStreak = 0;
+    load(true);
+  });
+}
+function mark(){
+  [...$('list').children].forEach((li, i) =>
+    li.classList.toggle('active', i === queue[pos])
+  );
+}
+function syncUI(){
+  const p = audio.paused;
+  card.classList.toggle('playing', !p);
+  $('play').textContent = p ? '▶' : '⏸';
+  if (p) badge('已暂停'); else badge('播放中');
+}
+function play(){
+  const p = audio.play();
+  if (p && p.catch) p.catch(err => {
+    card.classList.remove('playing');
+    $('play').textContent = '▶';
+    if (err && err.name === 'NotAllowedError'){
+      badge('点播放键开始');
+      sub('浏览器要求先手动点一下');
+    } else {
+      badge('播放失败');
+      sub('音频无法解码或加载失败，试试下一首');
+    }
+  });
+}
+function load(autoplay){
+  const t = TRACKS[queue[pos]];
+  
