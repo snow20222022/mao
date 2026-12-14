@@ -155,27 +155,29 @@
     <ul id="list"></ul>
   </details>
 
-  <footer>音源：jsDelivr 托管的 MDN 开源示例音频 · 纯静态页面，无后端</footer>
+  <footer>音源：已内嵌本地音频 · 完全离线可用，无外部请求</footer>
 </main>
 
 <audio id="audio" preload="metadata"></audio>
 
 <script>
-/* 音源全部为 https 直链，经实测：200/206、Content-Type 正确、
-   支持 Range 拖动、Access-Control-Allow-Origin: *、无 Referer 防盗链。
-   想换成自己的歌：把 url 换成任意可直链的 https 音频地址即可。 */
-const CDN = 'https://cdn.jsdelivr.net/gh/mdn/webaudio-examples@main/';
-const TRACKS = [
-  { name:'Outfoxing the Fox', url:CDN + 'audio-basics/outfoxing.mp3' },
-  { name:'Viper',             url:CDN + 'audio-analyser/viper.mp3' },
-  { name:'RnB Lo-Fi Melody',  url:CDN + 'audio-buffer-source-node/loop/rnb-lofi-melody-loop.wav' },
-  { name:'Bass Guitar',       url:CDN + 'multi-track/bassguitar.mp3' },
-  { name:'Drums',             url:CDN + 'multi-track/drums.mp3' },
-  { name:'Lead Guitar',       url:CDN + 'multi-track/leadguitar.mp3' },
-  { name:'Clav',              url:CDN + 'multi-track/clav.mp3' },
-  { name:'Horns',             url:CDN + 'multi-track/horns.mp3' },
-  { name:'Concert Crowd',     url:CDN + 'voice-change-o-matic/audio/concert-crowd.mp3' }
+/* 音频已内嵌在文件里，运行时转为本地 Blob URL。
+   不请求任何外部域名：无网络、无跨域、无混合内容、无防盗链。 */
+/* ↓↓↓ 4 条 __B64_N__ 为音频的 base64 数据（共约 2.88 MB，聊天中无法完整贴出）。
+   用同目录的「生成单文件版.py」一键填入，或直接下载已交付的
+   「随机电台_单文件版.html」——那个文件就是本源码填好数据后的成品。 */
+const AUDIO_DATA = [
+  { name:'Viper', mime:'audio/mpeg', b64:'__B64_1__' },
+  { name:'Concert Crowd', mime:'audio/mpeg', b64:'__B64_2__' },
+  { name:'Bass Guitar', mime:'audio/mpeg', b64:'__B64_3__' },
+  { name:'Drums', mime:'audio/mpeg', b64:'__B64_4__' }
 ];
+function toBlobUrl(item){
+  const bin = atob(item.b64), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([buf], { type: item.mime }));
+}
+const TRACKS = AUDIO_DATA.map(t => ({ name: t.name, url: toBlobUrl(t) }));
 
 const $ = id => document.getElementById(id);
 const audio = $('audio'), card = $('card');
@@ -233,4 +235,13 @@ function play(){
     $('play').textContent = '▶';
     if (err && err.name === 'NotAllowedError'){
       badge('点播放键开始');
- 
+      sub('浏览器要求先手动点一下');
+    } else {
+      badge('播放失败');
+      sub('音频无法解码或加载失败，试试下一首');
+    }
+  });
+}
+function load(autoplay){
+  const t = TRACKS[queue[pos]];
+  
