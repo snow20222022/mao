@@ -47,6 +47,7 @@
   .badge{
     font-size:11px;color:var(--accent2);border:1px solid rgba(94,234,212,.35);
     background:rgba(94,234,212,.08);padding:5px 10px;border-radius:99px;
+    white-space:nowrap;
   }
 
   .disc-wrap{display:flex;justify-content:center;margin:6px 0 18px}
@@ -154,96 +155,82 @@
     <ul id="list"></ul>
   </details>
 
-  <footer>音源：SoundHelix 公开示例曲库 · 纯静态页面，无后端</footer>
+  <footer>音源：jsDelivr 托管的 MDN 开源示例音频 · 纯静态页面，无后端</footer>
 </main>
 
-<audio id="audio" preload="none"></audio>
+<audio id="audio" preload="metadata"></audio>
 
 <script>
-/* 想换成自己的歌：把下面这一组换成可直链的 https 音频地址即可 */
-const TRACKS = Array.from({length:16},(_,i)=>({
-  name: 'SoundHelix Song ' + (i+1),
-  url : 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-' + (i+1) + '.mp3'
-}));
+/* 音源全部为 https 直链，经实测：200/206、Content-Type 正确、
+   支持 Range 拖动、Access-Control-Allow-Origin: *、无 Referer 防盗链。
+   想换成自己的歌：把 url 换成任意可直链的 https 音频地址即可。 */
+const CDN = 'https://cdn.jsdelivr.net/gh/mdn/webaudio-examples@main/';
+const TRACKS = [
+  { name:'Outfoxing the Fox', url:CDN + 'audio-basics/outfoxing.mp3' },
+  { name:'Viper',             url:CDN + 'audio-analyser/viper.mp3' },
+  { name:'RnB Lo-Fi Melody',  url:CDN + 'audio-buffer-source-node/loop/rnb-lofi-melody-loop.wav' },
+  { name:'Bass Guitar',       url:CDN + 'multi-track/bassguitar.mp3' },
+  { name:'Drums',             url:CDN + 'multi-track/drums.mp3' },
+  { name:'Lead Guitar',       url:CDN + 'multi-track/leadguitar.mp3' },
+  { name:'Clav',              url:CDN + 'multi-track/clav.mp3' },
+  { name:'Horns',             url:CDN + 'multi-track/horns.mp3' },
+  { name:'Concert Crowd',     url:CDN + 'voice-change-o-matic/audio/concert-crowd.mp3' }
+];
 
 const $ = id => document.getElementById(id);
-const audio=$('audio'), card=$('card');
-let queue=[], pos=-1, random=true, loop=false, errors=0;
+const audio = $('audio'), card = $('card');
+let queue = [], pos = -1, random = true, loop = false;
+let failStreak = 0, dragging = false;
 
-audio.volume=0.8;
+audio.volume = 0.8;
 
+const badge = t => $('badge').textContent = t;
+const sub   = t => $('sub').textContent = t;
+const fmt = s => {
+  if (!isFinite(s) || s < 0) return '0:00';
+  const m = Math.floor(s / 60), x = Math.floor(s % 60);
+  return m + ':' + String(x).padStart(2, '0');
+};
 function shuffle(a){
-  for(let i=a.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [a[i],a[j]]=[a[j],a[i]];
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
 }
 function buildQueue(){
-  queue = random ? shuffle(TRACKS.map((_,i)=>i)) : TRACKS.map((_,i)=>i);
+  queue = random ? shuffle(TRACKS.map((_, i) => i)) : TRACKS.map((_, i) => i);
   pos = -1;
-}
-function fmt(s){
-  if(!isFinite(s)) return '0:00';
-  const m=Math.floor(s/60), x=Math.floor(s%60);
-  return m+':'+String(x).padStart(2,'0');
 }
 function renderList(){
   $('count').textContent = TRACKS.length + ' 首';
-  $('list').innerHTML = TRACKS.map((t,i)=>
-    `<li data-i="${i}"><span>${String(i+1).padStart(2,'0')}</span><span>${t.name}</span></li>`
+  $('list').innerHTML = TRACKS.map((t, i) =>
+    `<li data-i="${i}"><span>${String(i + 1).padStart(2, '0')}</span><span>${t.name}</span></li>`
   ).join('');
-  [...$('list').children].forEach(li=>li.onclick=()=>{
-    random=false; $('shuffle').classList.remove('on');
-    queue=TRACKS.map((_,k)=>k); pos=+li.dataset.i; load(true);
+  [...$('list').children].forEach(li => li.onclick = () => {
+    random = false; $('shuffle').classList.remove('on');
+    queue = TRACKS.map((_, k) => k);
+    pos = +li.dataset.i;
+    failStreak = 0;
+    load(true);
   });
 }
 function mark(){
-  [...$('list').children].forEach((li,i)=>
-    li.classList.toggle('active', i===queue[pos])
+  [...$('list').children].forEach((li, i) =>
+    li.classList.toggle('active', i === queue[pos])
   );
 }
-function load(autoplay){
-  const t=TRACKS[queue[pos]];
-  if(!t) return;
-  audio.src=t.url;
-  $('title').textContent=t.name;
-  $('sub').textContent=random?'随机播放中':'列表顺序播放';
-  $('seek').value=0; $('cur').textContent='0:00'; $('dur').textContent='0:00';
-  $('badge').textContent=autoplay?'播放中':'已暂停';
-  mark();
-  if(autoplay) audio.play().catch(()=>{
-    card.classList.remove('playing'); $('play').textContent='▶';
-    $('badge').textContent='点播放键开始';
-    $('sub').textContent='浏览器要求先手动点一下';
-  });
-}
-function step(d){
-  if(!queue.length) buildQueue();
-  pos+=d;
-  if(pos>=queue.length){ buildQueue(); pos=0; }
-  if(pos<0) pos=queue.length-1;
-  errors=0;
-  load(true);
-}
 function syncUI(){
-  const p=audio.paused;
-  card.classList.toggle('playing',!p);
-  $('play').textContent=p?'▶':'⏸';
-  $('badge').textContent=p?'已暂停':'播放中';
+  const p = audio.paused;
+  card.classList.toggle('playing', !p);
+  $('play').textContent = p ? '▶' : '⏸';
+  if (p) badge('已暂停'); else badge('播放中');
 }
-
-$('play').onclick=()=>{
-  if(pos<0){ buildQueue(); pos=0; load(true); return; }
-  audio.paused?audio.play().catch(()=>{}):audio.pause();
-};
-$('next').onclick=()=>step(1);
-$('prev').onclick=()=> audio.currentTime>3 ? (audio.currentTime=0) : step(-1);
-$('shuffle').onclick=e=>{
-  random=!random; e.currentTarget.classList.toggle('on',random);
-  buildQueue(); pos=0; load(audio.paused?false:true);
-  $('sub').textContent=random?'已重新洗牌':'按列表顺序';
-};
-$('loop').onclick=e=>{
-  loop=!loop; e.currentTarget.classList.toggle('on',loop);
-  e.currentTa
+function play(){
+  const p = audio.play();
+  if (p && p.catch) p.catch(err => {
+    card.classList.remove('playing');
+    $('play').textContent = '▶';
+    if (err && err.name === 'NotAllowedError'){
+      badge('点播放键开始');
+ 
