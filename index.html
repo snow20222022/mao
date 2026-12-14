@@ -62,7 +62,7 @@
   footer{text-align:center;font-size:10px;color:rgba(243,240,255,.3);margin-top:16px;line-height:1.6}
 </style>
 </head>
-<body>
+  <body>
 <div class="bg"></div>
 <main class="card" id="card">
   <header><div class="brand">随机电台<small>RANDOM RADIO</small></div><div class="badge" id="badge">已就绪</div></header>
@@ -81,7 +81,7 @@
   </div>
   <div class="volrow"><span>🔊</span><input class="seek" id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></div>
   <details><summary>播放列表 <span id="count"></span></summary><ul id="list"></ul></details>
-  <footer id="foot">音源：浏览器实时合成 · 零外部请求 · 纯静态页面</footer>
+  <footer id="foot">音源：自填网络音频 · 纯静态页面</footer>
 </main>
 
 <script>
@@ -93,15 +93,15 @@
                    支持 https 直链、同目录相对路径、blob/data URL。
    ============================================================ */
 
-/* 想放真实音乐：写成 { name:'歌名', name:'歌名', url:'audio/xxx.mp3' } 即可，
+/* 想放真实音乐：写成 { name:'歌名', url:'audio/xxx.mp3' } 即可，
    文件放同目录（或填 https 直链），会自动改用引擎 B。 */
 const TRACKS = [
-  { name:'铁血丹心',name:'歌名', url:'https://jing.kz.ci/audio/铁血丹心(无线电视剧射雕英雄传之铁血丹心主题曲)(Album Version) - 罗文、甄妮.mp3'},
-  { name:'audio/千千阙歌', name:'歌名', url:'https://jing.kz.ci/audio/千千阙歌  - 陈慧娴.mp3' },
-  { name:'独角戏',name:'歌名', url:'https://jing.kz.ci/audio/独角戏 - 许茹芸.mp3' },
-  { name:'等一分钟',name:'歌名', url:'https://jing.kz.ci/audio/等一分钟 - 徐誉滕.mp3' },
-  { name:'策马人间 (律动版)',name:'歌名', url:'https://jing.kz.ci/audio/策马人间 (律动版) - 王一佳.mp3' },
-  { name:'不老的时光',name:'歌名', url:'https://jing.kz.ci/audio/诺爷Plus-不老的时光.mp3' }
+  { name:'铁血丹心', url:'https://jing.kz.ci/audio/铁血丹心(无线电视剧射雕英雄传之铁血丹心主题曲)(Album Version) - 罗文、甄妮.mp3'},
+  { name:'千千阙歌',  url:'https://jing.kz.ci/audio/千千阙歌  - 陈慧娴.mp3' },
+  { name:'独角戏', url:'https://jing.kz.ci/audio/独角戏 - 许茹芸.mp3' },
+  { name:'等一分钟', url:'https://jing.kz.ci/audio/等一分钟 - 徐誉滕.mp3' },
+  { name:'策马人间 (律动版)', url:'https://jing.kz.ci/audio/策马人间 (律动版) - 王一佳.mp3' },
+  { name:'不老的时光', url:'https://jing.kz.ci/audio/诺爷Plus-不老的时光.mp3' }
 ];
 
 const $ = id => document.getElementById(id);
