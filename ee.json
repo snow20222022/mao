@@ -82,29 +82,40 @@
        "quickSearch":0
     },
 //http://lg.cmvip.cn/output/api.json
-    {
-      "key": "LG_duanjudaquan",
-      "name": "短剧大全",
-      "type": 3,
-      "api": "csp_DuanJuDaQuan",
-      "group": "短剧",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 0,
-     "jar": "http://lg.cmvip.cn/output/spider.jar"
+       {
+         "key": "cy_wupingtai",
+         "name": "龍哥┃官方聚合",
+         "type": 3,
+         "api": "csp_CyWuPingTai",
+         "group": "聚合",
+         "searchable": 1,
+         "quickSearch": 1,
+         "filterable": 1,
+         "jar": "http://lg.cmvip.cn/output/spider.jar"
     },
 
      {
-      "key": "LG_mino",
-      "name": "MiNO秒播4K",
-      "type": 3,
-      "api": "csp_MiNO",
-      "group": "4K专区",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-     "jar": "http://lg.cmvip.cn/output/spider.jar"
+        "key": "cy_hellosht",
+        "name": "龍哥┃K1影视",
+        "type": 3,
+        "api": "csp_Hellosht",
+        "group": "影视","searchable": 1,
+        "quickSearch": 1,
+        "filterable": 1,
+        "jar": "http://lg.cmvip.cn/output/spider.jar"
     },
+   {
+        "key": "cy_xpg",
+        "name": "龍哥┃小苹果",
+        "type": 3,
+        "api": "csp_Xpg",
+        "group": "影视",
+        "searchable": 1,
+        "quickSearch": 1,
+        "filterable": 1,
+       "jar": "http://lg.cmvip.cn/output/spider.jar"
+    },
+
    
      
     {
