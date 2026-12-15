@@ -194,7 +194,12 @@ function SynthEngine(track){
 
 /* ---------- 引擎 B：有 url 就走 <audio> ---------- */
 function FileEngine(track, el){
-  el.src=track.url; el.load(); el.volume=volume;
+  const src=resolve(track.url);
+  /* 设 src 本身就会触发资源加载；只有地址没变（如同曲重洗）才显式 load 重置。
+     去掉多余的 load()，避免把刚开始的缓冲又 abort 掉。 */
+  if(el.getAttribute('src')!==src) el.setAttribute('src',src);
+  else if(el.readyState<2) el.load();            // 已预热好就不重置缓冲
+  el.volume=volume;
   const h={};
   let dead=false;
   const add=(ev,fn)=>{ const g=e=>{ if(!dead) fn(e); }; el.addEventListener(ev,g); h[ev]=g; };
@@ -202,7 +207,7 @@ function FileEngine(track, el){
     if(dead) return;
     dead=true; clearTimeout(timer); el.pause(); syncUI(true); failStreak++;
     if(failStreak>TRACKS.length){ badge('音源不可用'); sub('已试完全部曲目，检查音源地址或网络'); }
-    else { badge('音源异常'); sub(why+' · 自动切下一首'); setTimeout(()=>step(1),700); }
+    else { badge('音源异常'); sub(why+' · 自动切下一首'); setTimeout(()=>step(1),250); }
   };
   /* UI 只在真正出声（playing）时才切成播放态；play 事件太早，不算数 */
   add('play',()=>badge('加载中…'));
@@ -215,8 +220,8 @@ function FileEngine(track, el){
     if(!el.error || el.error.code===1) return;      // 主动切歌的 abort，不算故障
     fail({2:'网络错误（音源连不上）',3:'音频解码失败',4:'音源地址不可用或格式不支持'}[el.error.code]||'音源加载失败');
   });
-  /* 请求一直挂着、浏览器又不报错时，8 秒后主动给结论 */
-  const timer=setTimeout(()=>{ if(el.readyState<2) fail('等待音源响应超时'); },8000);
+  /* 请求一直挂着、浏览器又不报错时，5 秒后主动给结论 */
+  const timer=setTimeout(()=>{ if(el.readyState<2) fail('等待音源响应超时'); },5000);
   return {
     kind:'file',
     duration:()=>isFinite(el.duration)?el.duration:0,
@@ -230,11 +235,49 @@ function FileEngine(track, el){
     pause(){ el.pause(); },
     seek(r){ if(isFinite(el.duration)&&el.duration>0) el.currentTime=r*el.duration; },
     volume(v){ el.volume=v; },
-    destroy(){ dead=true; clearTimeout(timer); for(const k in h) el.removeEventListener(k,h[k]); el.removeAttribute('src'); el.load(); }
+    destroy(){ dead=true; clearTimeout(timer); for(const k in h) el.removeEventListener(k,h[k]); el.pause(); }
   };
 }
 
-const audioEl=document.createElement('audio'); audioEl.preload='metadata'; document.body.appendChild(audioEl);
+const audioEl=document.createElement('audio'); audioEl.preload='auto'; document.body.appendChild(audioEl);
+
+/* ---------- 预取层：起播速度的关键 ----------
+   同源地址（含 audio/xxx.mp3 相对路径）：fetch 成 Blob URL 缓存，
+   切歌时直接喂本地 blob，零网络等待、秒起播。
+   跨域地址：用隐藏 audio 预热，浏览器提前缓冲，命中 HTTP 缓存即可快起播。
+   两条路都不阻塞 play()，失败静默回退到原地址。 */
+const blobCache=new Map(), inflight=new Set();
+let warmEl=null;
+function sameOrigin(u){ try{ return new URL(u,location.href).origin===location.origin; }catch(e){ return false; } }
+function resolve(u){ return blobCache.get(u)||u; }
+function warm(u){
+  if(!u||blobCache.has(u)||inflight.has(u)) return;
+  if(sameOrigin(u)){
+    inflight.add(u);
+    fetch(u).then(r=>r.ok?r.blob():Promise.reject())
+      .then(b=>{ const bu=URL.createObjectURL(b); blobCache.set(u,bu); inflight.delete(u); prime(u,bu); })
+      .catch(()=>inflight.delete(u));          // CORS/404 等：忽略，用原地址
+  }else{
+    if(!warmEl){ warmEl=document.createElement('audio'); warmEl.preload='auto'; warmEl.style.display='none'; document.body.appendChild(warmEl); }
+    if(warmEl.getAttribute('src')!==u){ warmEl.setAttribute('src',u); warmEl.load(); }
+  }
+}
+/* 空闲期把预取好的首曲静默挂到主 audio，提前完成解码/元数据，
+   用户点播放时只剩一次 play()，不改任何界面文案。 */
+function prime(u,bu){
+  if(engine||queue[pos]===undefined) return;
+  const t=TRACKS[queue[pos]];
+  if(!t||t.url!==u) return;
+  audioEl.volume=volume;
+  if(audioEl.getAttribute('src')!==bu) audioEl.setAttribute('src',bu);
+}
+function warmAround(){
+  if(!queue.length) return;
+  for(let k=0;k<=2;k++){                       // 当前 + 后两首
+    const p=(pos+k)%queue.length, t=TRACKS[queue[p]];
+    if(t&&t.url) warm(t.url);
+  }
+}
 
 /* ---------- 队列与 UI ---------- */
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
@@ -256,6 +299,7 @@ function load(autoplay){
   $('foot').textContent=engine.kind==='file'?'音源：本地/自填音频文件 · 纯静态页面':'音源：浏览器实时合成 · 零外部请求 · 纯静态页面';
   $('seek').value=0; $('cur').textContent='0:00'; $('dur').textContent=fmt(engine.duration());
   badge(autoplay?'加载中…':'已暂停'); mark();
+  warmAround();
   if(autoplay){
     engine.play();
     if(engine.kind==='synth') syncUI(false);       // 合成引擎没有事件，手动同步
@@ -279,8 +323,8 @@ setInterval(()=>{
 },200);
 
 $('play').onclick=()=>{
-  if(pos<0){ buildQueue();pos=0;load(true);return; }
-  if(!engine){ badge('引擎未就绪');return; }
+  if(pos<0) buildQueue(), pos=0;
+  if(!engine){ load(true); return; }
   if(card.classList.contains('playing')){ engine.pause();syncUI(true); }
   else { engine.volume(volume);engine.play();if(engine.kind==='synth')syncUI(false); }
 };
@@ -292,7 +336,7 @@ $('seek').addEventListener('input',e=>{ dragging=true;$('cur').textContent=fmt(e
 $('seek').addEventListener('change',e=>{ if(engine)engine.seek(+e.target.value/100);dragging=false; });
 $('vol').addEventListener('input',e=>{ volume=+e.target.value;if(engine)engine.volume(volume); });
 
-renderList();buildQueue();
+renderList();buildQueue();pos=0;warmAround();
 </script>
 </body>
 </html>
