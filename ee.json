@@ -116,19 +116,6 @@
        "jar": "http://lg.cmvip.cn/output/spider.jar"
     },
 
-   
-     
-    {
-      "key": "LG_bubu",
-      "name": "布布",
-      "type": 3,
-      "api": "csp_BuBu",
-      "group": "综合影视",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-     "jar": "http://lg.cmvip.cn/output/spider.jar"
-    },
 
  {
       "key": "01",
