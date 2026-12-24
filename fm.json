@@ -123,14 +123,291 @@
         "filterable": 1,
        "jar": "https://ting.kz.ci/lg.jar"
     },
+  {
+      "key": "cy_sikv4k",
+      "name": "龍哥┃4K影视",
+      "type": 3,
+      "api": "csp_SiKv4K",
+      "group": "4K",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+       "jar": "https://ting.kz.ci/lg.jar"
+    },
+
+    {
+      "key": "cy_gulu",
+      "name": "龍哥┃咕噜4K",
+      "type": 3,
+      "api": "csp_Gulu",
+      "group": "4K",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+       "jar": "https://ting.kz.ci/lg.jar"
+    },
+
+    {
+      "key": "cy_piandi",
+      "name": "龍哥┃片帝4K",
+      "type": 3,
+      "api": "csp_Piandi",
+      "group": "4K",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+       "jar": "https://ting.kz.ci/lg.jar"
+    },
+
+
+//https://15318.kstore.space/easytv.jpg
+
+ {
+      "key": "河豚影视",
+      "name": "气泡鱼 | 免扫4K",
+      "type": 3,
+      "api": "csp_AppHT",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+  
+    {
+      "key": "一起影视",
+      "name": "一起看 | 免扫4K",
+      "type": 3,
+      "api": "csp_AppYQK",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+    {
+      "key": "天鹅",
+      "name": "‌鸿鹄 | 免扫4K",
+      "type": 3,
+      "api": "csp_AppTe",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+    {
+      "key": "看剧么",
+      "name": "观剧么 | 免扫4K",
+      "type": 3,
+      "api": "csp_KanJuMe",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+    {
+      "key": "咕噜",
+      "name": "轱辘 | 免扫4K",
+      "type": 3,
+      "api": "csp_Gulu",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+    {
+      "key": "极影",
+      "name": "极致 | 免扫4K",
+      "type": 3,
+      "api": "https://gh-proxy.com/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/js/极影.js",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1,
+      "playable": 1,
+      "ext": "http://cmsyun2.qijiyun.vip/api.php/app/",
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+    {
+      "key": "韩圈",
+      "name": "韩流 | 免扫4K",
+      "type": 3,
+      "api": "csp_Hxq",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+    {
+      "key": "多多apk",
+      "name": "满满 | 免扫4K",
+      "type": 3,
+      "api": "csp_YunDuo",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": {
+        "host": "https://dduotv.com",
+        "id": "WF-2c064bc5b3400788f31b848849bc3a60f835423ba2dfe69d7ea93974c216e4f2",
+        "dev": "com.web.player",
+        "sk": "WEB-50a8e9c84a1dc05669a692ded99a2dac46527229e607a7be15db88dbc59059d1",
+        "x_client": "8f3d2a1c7b6e5d4c9a0b1f2e3d4c5b6a",
+        "web-sign": "ddtvf65f3a83d8d9ad6f"
+      },
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+    {
+      "key": "半日99",
+      "name": "半日暇 | 免扫4K",
+      "type": 3,
+      "api": "csp_App99",
+      "ext": {
+        "host": "http://103.217.190.91:19987/app/bn",
+        "versionName": "3.5.8",
+        "name": "半日闲",
+        "package": "com.yf.lelian",
+        "buildNumber": "2001",
+        "buildSignature": "A40DA80A59D170CAA950CF15C18C454D47A39B26989D8B640ECD745BA71BF5DC"
+      },
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+    {
+      "key": "天堂",
+      "name": "影乐园 | 免扫4K",
+      "type": 3,
+      "api": "csp_AppDrama",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": {
+        "appName": "电影天堂",
+        "publicKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCduNEnfxGaLuQRk5ABzXHhPV43zi00sCHjLo8BYc+Wi6xXm2b4v0i28Sq4WlNCKhseft9fz8kO/qLr6/022o1RcuOU7e4GFL3U9WnNODwRBYSYWd+K8nqpI/tAUDmZEBGRWqjrc7x6aMl3A+xpnWkLbPCLsuhbuuUE3tv09oeOpwIDAQAB",
+        "dataKey": "D2KREWRIBVNAUJJYEDL4VFHOY2Q0PQ==",
+        "dataIv": "OC1A06E197EF10CF3F6058CA7A803B5E",
+        "pkg": "com.dytiantang.one",
+        "host": "",
+        "site": "https://dyttandroid04-1372779881.cos.ap-shanghai.myqcloud.com/app_dyttandroid.txt",
+        "version": "3.0.0.7",
+        "decrypt": "1"
+      },
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+    {
+      "key": "苹果",
+      "name": "青苹 | 免扫4K",
+      "type": 3,
+      "api": "csp_AppDrama",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": {
+        "appName": "小苹果",
+        "commonKey": "ed5fdsgucxumegqa",
+        "publicKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCduNEnfxGaLuQRk5ABzXHhPV43zi00sCHjLo8BYc+Wi6xXm2b4v0i28Sq4WlNCKhseft9fz8kO/qLr6/022o1RcuOU7e4GFL3U9WnNODwRBYSYWd+K8nqpI/tAUDmZEBGRWqjrc7x6aMl3A+xpnWkLbPCLsuhbuuUE3tv09oeOpwIDAQAB",
+        "dataKey": "S0VNDTJHOFHHCNMRAW5IV2TOS2PBPQ==",
+        "dataIv": "OC1A06E197EF10CF3F6058CA7A803B5E",
+        "pkg": "com.juechufsh.android.xpg1",
+        "host": "",
+        "site": "https://xpgandroid03-1372779881.cos.ap-beijing.myqcloud.com/app_xpg_android.txt",
+        "version": "1.0.0.3",
+        "decrypt": "1"
+      },
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+        {
+      "key": "蓝鹰",
+      "name": "苍鹰 | 免扫4K",
+      "type": 3,
+      "api": "csp_AppQi",
+      "searchable": 1,
+      "changeable": 1,
+      "ext": {
+        "site": "https://xinlanyinghb.oss-cn-wuhan-lr.aliyuncs.com/lysjzx.txt",
+        "dataKey": "URTv126FWgep6QQy",
+        "dataIv": "URTv126FWgep6QQy",
+        "init": "initV122",
+        "ua": "okhttp/3.10.0"
+      },
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+    {
+      "key": "蓝鸟",
+      "name": "青鸟 | 免扫4K",
+      "type": 3,
+      "api": "csp_AppQi",
+      "searchable": 1,
+      "changeable": 1,
+      "ext": {
+        "site": "https://lanyingjisu.oss-cn-wuhan-lr.aliyuncs.com/lyjszx.txt",
+        "dataKey": "oW5UxZ5kWVr1DI69",
+        "dataIv": "oW5UxZ5kWVr1DI69",
+        "init": "initV122",
+        "ua": "okhttp/3.10.0"
+      },
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+    {
+      "key": "星缘",
+      "name": "星缘 | 免扫4K",
+      "type": 3,
+      "api": "csp_AppGet",
+      "searchable": 1,
+      "changeable": 1,
+      "ext": {
+        "site": "https://ys.vidz.asia/yz.txt",
+        "dataKey": "29f93259f461f29c",
+        "dataIv": "29f93259f461f29c"
+      },
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+    {
+      "key": "魔方",
+      "name": "幻方 | 免扫4K",
+      "type": 3,
+      "api": "csp_AppGet",
+      "searchable": 1,
+      "changeable": 1,
+      "ext": {
+        "url": "https://www.douy32mf.top",
+        "dataKey": "1234567887654321",
+        "dataIv": "1234567887654321"
+      },
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+    {
+      "key": "Easy-EmbyJS",
+      "name": "简易 | Emby免扫4K",
+      "type": 3,
+      "api": "https://gh-proxy.com/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/js/Emby-Easy.js",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "jar": "https://ting.kz.ci/aa.png"
+    },
+
+
+
+
+
+
 
  {
       "key": "01",
       "name": "---01---"
     },
-
-
-
    {
       "name": "🚀韩剧┃秒播",
       "key": "Hxq",
