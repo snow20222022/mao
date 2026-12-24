@@ -1,5 +1,5 @@
  //http://rihou.cc:88/demo.php
-//https://ghproxy.net/https://raw.githubusercontent.com/jingyi251/a/main/fm.json      https://gh-proxy.org/https://github.com/snow20222022/mao/blob/main/fm.json
+//https://ghproxy.net/https://raw.githubusercontent.com/jingyi251/a/main/fm.json      https://gh-proxy.org/https://github.com/snow20222022/mao/blob/main/fm.json     //http://jingyi.kz.ci/ee.json
 //潇洒https://9877.kstore.space/sun.json
 
 //  当前接口  http://www.嗷呜.cc/tv      https://9763.kstore.vip/aowu.json  http://www.英格里希嗷呜.top/tv   http://www.2525666.xyz/tv
@@ -90,7 +90,7 @@
        "quickSearch":0
     },
 //http://lg.cmvip.cn/output/api.json
-       {
+    {
          "key": "cy_wupingtai",
          "name": "龍哥┃官方聚合",
          "type": 3,
@@ -99,7 +99,7 @@
          "searchable": 1,
          "quickSearch": 1,
          "filterable": 1,
-         "jar": "http://lg.cmvip.cn/output/spider.jar"
+         "jar": "https://ting.kz.ci/lg.jar"
     },
 
      {
@@ -110,7 +110,7 @@
         "group": "影视","searchable": 1,
         "quickSearch": 1,
         "filterable": 1,
-        "jar": "http://lg.cmvip.cn/output/spider.jar"
+        "jar": "https://ting.kz.ci/lg.jar"
     },
    {
         "key": "cy_xpg",
@@ -121,9 +121,8 @@
         "searchable": 1,
         "quickSearch": 1,
         "filterable": 1,
-       "jar": "http://lg.cmvip.cn/output/spider.jar"
+       "jar": "https://ting.kz.ci/lg.jar"
     },
-
 
  {
       "key": "01",
