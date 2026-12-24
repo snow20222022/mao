@@ -160,6 +160,12 @@
     },
 
 
+ {
+      "key": "01",
+      "name": "---01---"
+    },
+
+
 //https://15318.kstore.space/easytv.jpg
 
  {
@@ -174,28 +180,8 @@
     },
 
   
-    {
-      "key": "一起影视",
-      "name": "一起看 | 免扫4K",
-      "type": 3,
-      "api": "csp_AppYQK",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 0,
-      "jar": "https://ting.kz.ci/aa.png"
-    },
-
-    {
-      "key": "天鹅",
-      "name": "‌鸿鹄 | 免扫4K",
-      "type": 3,
-      "api": "csp_AppTe",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 0,
-      "jar": "https://ting.kz.ci/aa.png"
-    },
-
+    
+   
     {
       "key": "看剧么",
       "name": "观剧么 | 免扫4K",
@@ -218,20 +204,7 @@
       "jar": "https://ting.kz.ci/aa.png"
     },
 
-    {
-      "key": "极影",
-      "name": "极致 | 免扫4K",
-      "type": 3,
-      "api": "https://gh-proxy.com/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/js/极影.js",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "changeable": 1,
-      "playable": 1,
-      "ext": "http://cmsyun2.qijiyun.vip/api.php/app/",
-      "jar": "https://ting.kz.ci/aa.png"
-    },
-
+   
     {
       "key": "韩圈",
       "name": "韩流 | 免扫4K",
@@ -356,58 +329,19 @@
       "jar": "https://ting.kz.ci/aa.png"
     },
 
-    {
-      "key": "星缘",
-      "name": "星缘 | 免扫4K",
-      "type": 3,
-      "api": "csp_AppGet",
-      "searchable": 1,
-      "changeable": 1,
-      "ext": {
-        "site": "https://ys.vidz.asia/yz.txt",
-        "dataKey": "29f93259f461f29c",
-        "dataIv": "29f93259f461f29c"
-      },
-      "jar": "https://ting.kz.ci/aa.png"
-    },
+        
 
-    {
-      "key": "魔方",
-      "name": "幻方 | 免扫4K",
-      "type": 3,
-      "api": "csp_AppGet",
-      "searchable": 1,
-      "changeable": 1,
-      "ext": {
-        "url": "https://www.douy32mf.top",
-        "dataKey": "1234567887654321",
-        "dataIv": "1234567887654321"
-      },
-      "jar": "https://ting.kz.ci/aa.png"
-    },
 
-    {
-      "key": "Easy-EmbyJS",
-      "name": "简易 | Emby免扫4K",
-      "type": 3,
-      "api": "https://gh-proxy.com/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/js/Emby-Easy.js",
-      "searchable": 1,
-      "changeable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "jar": "https://ting.kz.ci/aa.png"
+
+
+
+
+{
+      "key": "02",
+      "name": "---02---"
     },
 
 
-
-
-
-
-
- {
-      "key": "01",
-      "name": "---01---"
-    },
    {
       "name": "🚀韩剧┃秒播",
       "key": "Hxq",
@@ -595,96 +529,6 @@
       "quickSearch": 1,
       "changeable": 1
     },
-{
-      "key": "02",
-      "name": "---02---"
-    },
-{
-      "key": "虎斑免登录夸克",
-      "name": "虎斑免登录夸克",
-      "type": 3,
-      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/虎斑免登录夸克.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-
-{
-      "key": "花卷免登录夸克",
-      "name": "花卷免登录夸克",
-      "type": 3,
-      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/花卷免登录夸克.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-
-
-{
-      "key": "快映免登录夸克",
-      "name": "快映免登录夸克",
-      "type": 3,
-      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/快映免登录夸克.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-
-
-{
-      "key": "欧歌免登录夸克",
-      "name": "欧歌免登录夸克",
-      "type": 3,
-      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/欧歌免登录夸克.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-
-
-{
-      "key": "木偶免登录夸克",
-      "name": "木偶免登录夸克",
-      "type": 3,
-      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/木偶免登录夸克.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-
-
-{
-      "key": "玩偶免登录夸克",
-      "name": "玩偶免登录夸克",
-      "type": 3,
-      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/玩偶免登录夸克.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-
-
-{
-      "key": "二小免登录夸克",
-      "name": "二小免登录夸克",
-      "type": 3,
-      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/二小免登录夸克.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-
-
-{
-      "key": "多多免登录夸克",
-      "name": "多多免登录夸克",
-      "type": 3,
-      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/多多免登录夸克.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-
        {
       "key": "03",
       "name": "---03---"
