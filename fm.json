@@ -179,7 +179,16 @@
       "jar": "https://v6.gh-proxy.org/https://github.com/2026buhui/erxiao/blob/main/aa.png"
     },
 
-  
+  {
+      "key": "New6v",
+      "name": "新6V | 磁力",
+      "type": 3,
+      "api": "csp_New6v",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "https://www.xb6v.com"
+    },
     
    
     {
