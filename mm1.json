@@ -6,7 +6,51 @@
  
 
 
+
+
  "lives": [
+    {
+      "name": "直播1",
+      "type": "0",
+      "pass": true,
+      "url": "http://1.94.31.214/live/live9/dgtv.txt"
+    },
+    {
+      "name": "直播2",
+      "type": "0",
+      "pass": true,
+      "url": "https://raw.giteeusercontent.com/kent110/tv/raw/master/%E4%B8%8A%E6%B5%B7%E7%94%B5%E4%BF%A1.txt"
+    },
+    {
+      "name": "直播3",
+      "type": "0",
+      "pass": true,
+      "url": "https://16268.kstore.space/ylyq.txt"
+    },
+    {
+      "name": "直播4",
+      "type": "0",
+      "pass": true,
+      "url": "http://xiang.hyperphp.com/quan.txt"
+    },
+    {
+      "name": "直播5",
+      "type": "0",
+      "pass": true,
+      "url": "https://live.zbds.top/tv/iptv4.txt"
+    },
+    {
+      "name": "直播6",
+      "type": "0",
+      "pass": true,
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/tianze889/dstvupn/refs/heads/main/tvupan.txt"
+    },
+    {
+      "name": "📺央央TV直播",
+      "type": 1,
+      "url": "https://jiekou.app.workbuddy.host/lib/iptv.txt?sharecode=K744S56C3P"
+    },
+ 
  {
       "name": "有肏屄",
       "type": 0,
@@ -2068,59 +2112,7 @@
       "filterable": 0
     }
   ],
-  "lives": [
-    {
-      "name": "直播1",
-      "type": "0",
-      "pass": true,
-      "url": "http://1.94.31.214/live/live9/dgtv.txt"
-    },
-    {
-      "name": "直播2",
-      "type": "0",
-      "pass": true,
-      "url": "https://raw.giteeusercontent.com/kent110/tv/raw/master/%E4%B8%8A%E6%B5%B7%E7%94%B5%E4%BF%A1.txt"
-    },
-    {
-      "name": "直播3",
-      "type": "0",
-      "pass": true,
-      "url": "https://16268.kstore.space/ylyq.txt"
-    },
-    {
-      "name": "直播4",
-      "type": "0",
-      "pass": true,
-      "url": "http://xiang.hyperphp.com/quan.txt"
-    },
-    {
-      "name": "直播5",
-      "type": "0",
-      "pass": true,
-      "url": "https://live.zbds.top/tv/iptv4.txt"
-    },
-    {
-      "name": "直播6",
-      "type": "0",
-      "pass": true,
-      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/tianze889/dstvupn/refs/heads/main/tvupan.txt"
-    },
-    {
-      "name": "📺央央TV直播",
-      "type": 1,
-      "url": "https://jiekou.app.workbuddy.host/lib/iptv.txt?sharecode=K744S56C3P"
-    },
-    {
-      "name": "📺裤佬TV直播",
-      "type": 1,
-      "url": "https://iptv.445569.xyz/live.m3u"
-    },
-    {
-      "name": "📺咕咕TV直播",
-      "type": 1,
-      "url": "https://jiekou.app.workbuddy.host/lib/migu.txt?sharecode=K744S56C3P"
-    }
-  ],
+ 
   "parses": [
     {
       "name": "4K解析",
