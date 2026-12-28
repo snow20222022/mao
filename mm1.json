@@ -303,53 +303,51 @@
       "key": "01",
       "name": "---01---"
     },
-{
+
       "key": "R星精选",
       "name": "R星精选",
       "type": 3,
-      "api": "https://v6.gh-proxy.org/https://github.com/qist/tvbox/blob/master/py/R星精选.py",
-      "ext": {}
+      "api": "https://v6.gh-proxy.org/https://github.com/qist/tvbox/blob/master/py/R星精选.py"
     },
-
 {
       "key": "久久瑟瑟",
       "name": "久久瑟瑟",
       "type": 3,
-      "api": "https://axisnow.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/久久瑟瑟.py",
-      "ext": {}
+      "api": "https://v6.gh-proxy.org/https://github.com/qist/tvbox/blob/master/py/久久瑟瑟.py"
     },
-
 {
       "key": "野果短剧",
       "name": "野果短剧",
       "type": 3,
-      "api": "https://axisnow.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/野果短剧.py",
-      "ext": {}
+      "api": "https://v6.gh-proxy.org/https://github.com/qist/tvbox/blob/master/py/野果短剧.py"
     },
-
 {
       "key": "黄果",
       "name": "黄果",
       "type": 3,
-      "api": "https://axisnow.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/黄果.py",
-      "ext": {}
+      "api": "https://v6.gh-proxy.org/https://github.com/qist/tvbox/blob/master/py/黄果.py"
     },
-
 {
       "key": "芒果AI",
       "name": "芒果AI",
       "type": 3,
-      "api": "https://axisnow.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/芒果AI.py",
-      "ext": {}
+      "api": "https://v6.gh-proxy.org/https://github.com/qist/tvbox/blob/master/py/芒果AI.py"
     },
 
 //肏屄
 
 {
       "key": "rou_aya_ok",
-      "name": "🔞肉视频",
+      "name": "暗网天堂🔞",
       "type": 3,
-      "api": "https://axisnow.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/rou_aya_ok.py",
+      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/rou_aya_ok.py",
+      "ext": {}
+    },
+{
+      "key": "直播聚合",
+      "name": "🦋[直播]色播聚合",
+      "type": 3,
+      "api": "https://v6.gh-proxy.org/https://github.com/snow20222022/mao/blob/main/py/🦋[直播]色播聚合.py",
       "ext": {}
     },
 
